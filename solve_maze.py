@@ -61,6 +61,7 @@ def update_tab(
     '''
     Update the tab and return the new current node
     '''
+    # Update the distances
     for n in graph[current]:
         if n in not_visited:
             new_dist = tab[current]["distance"] + 1
@@ -71,6 +72,7 @@ def update_tab(
     if current in not_visited:
         not_visited.remove(current)
 
+    # Find the next node
     new_current = None
     mini_dist = float("inf")
     for node in not_visited:
@@ -117,11 +119,13 @@ def get_shortest_path(configs: dict, maze: list) -> tuple:
     '''
     Return the shortest path to solve the graph
     '''
+    # Init graph
     g = Graph()
     for y in range(len(maze)):
         for x in range(len(maze[y])):
             g.add_node(x, y, maze[y][x])
 
+    # Init the variables
     graph = g.get_graph()
     not_visited = g.get_not_visited()
     tab = init_tab(not_visited)
@@ -130,10 +134,12 @@ def get_shortest_path(configs: dict, maze: list) -> tuple:
         "from": configs["ENTRY"]
     }
 
+    # Execute the dijkstra algorithm
     current = configs["ENTRY"]
     while configs["EXIT"] in not_visited:
         current = update_tab(graph, not_visited, tab, current)
 
+    # Get the shortest path
     path = get_path(tab, configs["ENTRY"], configs["EXIT"])
     shortest = convert_path(path)
 
