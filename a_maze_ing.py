@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 
 import sys
+import mlx as m
+
 from generate_maze import generate_graph
 from solve_maze import get_shortest_path
-from draw_maze import manage_window
+from draw_functions import draw_maze
+from manage_window import manage_events
 
 
 def get_config(filename: str) -> dict | None:
@@ -57,7 +60,7 @@ def get_config(filename: str) -> dict | None:
         return None
 
 
-def write_output(configs: dict, maze: list) -> None:
+def write_output(configs: dict, maze: list) -> list:
     '''
     Write the maze in the 'output_file' file
     '''
@@ -79,8 +82,51 @@ def write_output(configs: dict, maze: list) -> None:
         f.write(str(configs["EXIT"][1]) + "\n")
         f.write(shortest_path + "\n")
 
-        # Show the maze using minilibx
-        manage_window(configs, maze, path)
+    return path
+
+
+def main(configs: dict) -> None:
+    '''
+    Open a window and draw the maze using minilibx
+    '''
+    mlx = m.Mlx()
+    mlx_ptr = mlx.mlx_init()
+
+    if not mlx_ptr:
+        print("mlx_init a échoué")
+        exit(0)
+
+    win_width = 3840
+    win_height = 1850
+
+    # Init of the window
+    win_ptr = mlx.mlx_new_window(
+                mlx_ptr, win_width, win_height, "!!! A-Maze-ing !!!"
+            )
+
+    colors = {
+        "entry": 0x800080,
+        "exit": 0xFF0000,
+        "path": 0x000000,
+        "isolate": 0xD3D3D3,
+        "walls": 0xFFFF00
+    }
+
+    maze = generate_graph(configs)
+    path = write_output(configs, maze)
+
+    draw_maze(
+        configs, path, maze, colors, mlx, mlx_ptr,
+        win_ptr, win_width, win_height, ""
+    )
+
+    # Define the behaviour of the window depending on the key events
+    manage_events(
+            configs, path, maze, mlx, mlx_ptr,
+            win_ptr, win_width, win_height, colors
+        )
+
+    mlx.mlx_loop(mlx_ptr)
 
 
 if __name__ == "__main__":
@@ -92,5 +138,5 @@ if __name__ == "__main__":
         print("Error")
         sys.exit(1)
 
-    maze = generate_graph(configs)
-    write_output(configs, maze)
+    # Show the maze using minilibx
+    main(configs)
