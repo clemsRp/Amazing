@@ -2,12 +2,51 @@
 
 import mlx as m
 import random
-from draw_functions import draw_maze
-from generate_maze import generate_graph
+from draw_functions import draw_maze, draw_rectangle
+from generate_maze import MazeGenerator
+
+
+def draw_path_cell(
+            maze: list, x: int, y: int, cell_width: int,
+            border: int, color: int, data: list, size_line: int
+        ) -> None:
+    '''
+    Draw a path cell
+    '''
+    temp_num = bin(int(maze[y][x], 16))[2:]
+    bin_num = "0" * (4 - len(temp_num)) + temp_num
+
+    # West
+    if bin_num[0] == "0":
+        draw_rectangle(
+            x * cell_width + border, y * cell_width, border,
+            cell_width + 2 * border, color, data, size_line
+        )
+
+    # South wall
+    if bin_num[1] == "0":
+        draw_rectangle(
+            x * cell_width, (y + 1) * cell_width,
+            cell_width + 2 * border, border, color, data, size_line
+        )
+
+    # East wall
+    if bin_num[2] == "0":
+        draw_rectangle(
+            (x + 1) * cell_width, y * cell_width, border,
+            cell_width + 2 * border, color, data, size_line
+        )
+
+    # North wall
+    if bin_num[3] == "0":
+        draw_rectangle(
+            x * cell_width, y * cell_width + border, cell_width + 2 * border,
+            border, color, data, size_line
+        )
 
 
 def manage_events(
-            configs: dict, path: list, maze: list,
+            filename: str, configs: dict, path: list, maze: list,
             mlx: m.Mlx, mlx_ptr: int, win_ptr: int,
             win_width: int, win_height: int, colors: list
         ) -> None:
@@ -30,18 +69,19 @@ def manage_events(
         Define the behaviours depending on the key events
         '''
         (
+            filename,
             configs,
-            path,
-            maze,
             mlx,
             mlx_ptr,
             win_ptr,
             win_width,
             win_height,
-            colors
         ) = param
 
         nonlocal choice
+        nonlocal maze
+        nonlocal path
+        nonlocal colors
 
         # 1
         if keycode in (65436, 49) and choice != "1":
@@ -96,7 +136,9 @@ def manage_events(
                 from a_maze_ing import write_output
 
                 choice = ""
-                maze = generate_graph(configs)
+                g = MazeGenerator()
+                maze = g.generate_maze(filename)
+                configs = g.get_configs()
                 path = write_output(configs, maze)
                 colors = {
                     "entry": 0x800080,
@@ -116,6 +158,7 @@ def manage_events(
                     colors["path"] = 0x000000
                 else:
                     colors["path"] = 0x0000FF
+
                 draw_maze(
                     configs, path, maze, colors, mlx, mlx_ptr,
                     win_ptr, win_width, win_height, choice
@@ -139,7 +182,7 @@ def manage_events(
         1 << 0,
         on_event,
         (
-            configs, path, maze, mlx, mlx_ptr,
-            win_ptr, win_width, win_height, colors
+            filename, configs, mlx, mlx_ptr,
+            win_ptr, win_width, win_height
         )
     )

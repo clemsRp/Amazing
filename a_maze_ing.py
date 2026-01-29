@@ -3,61 +3,10 @@
 import sys
 import mlx as m
 
-from generate_maze import generate_graph
+from generate_maze import MazeGenerator
 from solve_maze import get_shortest_path
 from draw_functions import draw_maze
 from manage_window import manage_events
-
-
-def get_config(filename: str) -> dict | None:
-    '''
-    Return the configs if they are valid, else None
-    '''
-    try:
-        configs = {}
-        with open(filename, 'r') as f:
-
-            # Get the configs
-            content = f.read()
-            content = content.split("\n")
-            if len(content) < 6:
-                return None
-            for elem in content:
-                key, val = elem.split('=')
-                configs[key] = val
-
-            res = {}
-
-            # Convert the string configs into correct types
-            for (cle, val) in configs.items():
-                if cle in ["WIDTH", "HEIGHT"]:
-                    res[cle] = int(val)
-                elif cle in ["ENTRY", "EXIT"]:
-                    res[cle] = tuple(int(coor) for coor in val.split(","))
-                    if len(res[cle]) != 2:
-                        return None
-                elif cle == "PERFECT":
-                    res[cle] = val == "True"
-                else:
-                    res[cle] = val
-
-            # Verify that the configs are valid
-            if res["ENTRY"][0] >= res["WIDTH"]:
-                return None
-            if res["EXIT"][0] >= res["WIDTH"]:
-                return None
-            if res["ENTRY"][1] >= res["HEIGHT"]:
-                return None
-            if res["EXIT"][1] >= res["HEIGHT"]:
-                return None
-
-            if res["ENTRY"] == res["EXIT"]:
-                return None
-
-        return res
-
-    except Exception:
-        return None
 
 
 def write_output(configs: dict, maze: list) -> list:
@@ -85,10 +34,11 @@ def write_output(configs: dict, maze: list) -> list:
     return path
 
 
-def main(configs: dict) -> None:
+def main(filename: str) -> None:
     '''
     Open a window and draw the maze using minilibx
     '''
+    g = MazeGenerator()
     mlx = m.Mlx()
     mlx_ptr = mlx.mlx_init()
 
@@ -112,7 +62,8 @@ def main(configs: dict) -> None:
         "walls": 0xFFFF00
     }
 
-    maze = generate_graph(configs)
+    maze = g.generate_maze(filename)
+    configs = g.get_configs()
     path = write_output(configs, maze)
 
     draw_maze(
@@ -122,7 +73,7 @@ def main(configs: dict) -> None:
 
     # Define the behaviour of the window depending on the key events
     manage_events(
-            configs, path, maze, mlx, mlx_ptr,
+            filename, configs, path, maze, mlx, mlx_ptr,
             win_ptr, win_width, win_height, colors
         )
 
@@ -133,10 +84,5 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         print("Invalid number of arguments")
 
-    configs = get_config(sys.argv[1])
-    if configs is None:
-        print("Error")
-        sys.exit(1)
-
     # Show the maze using minilibx
-    main(configs)
+    main(sys.argv[1])
