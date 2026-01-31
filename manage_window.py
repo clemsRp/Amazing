@@ -11,7 +11,6 @@ def execute_choice(vars: Vars, choice: int) -> None:
     Execute moves depending on the choice
     '''
     if choice == 1:
-        vars.is_hidden = True
         vars.maze = vars.g.generate_maze(vars.filename)
         vars.configs = vars.g.get_configs()
         vars.path = write_output(vars.configs, vars.maze)
@@ -26,9 +25,15 @@ def execute_choice(vars: Vars, choice: int) -> None:
                     vars.start_x, vars.start_y
                 )
                 time.sleep(0.0003)
+        else:
+            for (x, y) in vars.path[1:-1]:
+                draw_cell(vars, x, y, 0x000000)
+                vars.mlx.mlx_put_image_to_window(
+                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
+                    vars.start_x, vars.start_y
+                )
         vars.is_hidden = not vars.is_hidden
     elif choice == 3:
-        vars.is_hidden = True
         vars.colors = random.choice(vars.color_sets)
         draw_maze(vars)
     elif choice == 4:
@@ -55,11 +60,11 @@ def manage_events(vars: Vars) -> None:
             else:
                 vars.choice -= 1
             vars.mlx.mlx_clear_window(vars.mlx_ptr, vars.win_ptr)
+            write_choices(vars)
             vars.mlx.mlx_put_image_to_window(
                     vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
                     vars.start_x, vars.start_y
                 )
-            write_choices(vars)
 
         elif keycode in [65364, 65363]:
             if vars.choice == 4:
@@ -67,11 +72,11 @@ def manage_events(vars: Vars) -> None:
             else:
                 vars.choice += 1
             vars.mlx.mlx_clear_window(vars.mlx_ptr, vars.win_ptr)
+            write_choices(vars)
             vars.mlx.mlx_put_image_to_window(
                     vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
                     vars.start_x, vars.start_y
                 )
-            write_choices(vars)
 
         elif keycode == 65421 or keycode == 65293:
             execute_choice(vars, vars.choice)

@@ -194,6 +194,8 @@ def draw_cell(vars: Vars, x: int, y: int, path_color=None) -> None:
         color = vars.colors["entry"]
     elif (x, y) == vars.configs["EXIT"]:
         color = vars.colors["exit"]
+    elif (x, y) in vars.path and not vars.is_hidden:
+        color = vars.colors["path"]
     elif vars.maze[y][x] == "F":
         color = vars.colors["isolate"]
 
@@ -226,27 +228,37 @@ def write_choices(vars: Vars) -> None:
         "Rotate maze colors",
         "Quit"
     ]
+
+    if vars.img_ptr_choice is not None:
+        vars.mlx.mlx_destroy_image(
+            vars.mlx_ptr, vars.img_ptr_choice
+        )
+
+    if vars.choice != 0:
+        vars.img_ptr_choice = vars.mlx.mlx_new_image(
+                vars.mlx_ptr, 350, line
+            )
+
+        data, bpp, size_line, format = (
+                vars.mlx.mlx_get_data_addr(vars.img_ptr_choice)
+            )
+
+        draw_rectangle(
+                0, 0, 350, line,
+                0xFFFFFF, data, size_line
+            )
+
+        vars.mlx.mlx_put_image_to_window(
+                vars.mlx_ptr, vars.win_ptr,
+                vars.img_ptr_choice,
+                start_x - 10, start_y + vars.choice * line
+            )
+
     for k in range(len(choices)):
         color = 0xFFFFFF
         if vars.choice == k and k != 0:
             color = 0x000000
-            if vars.img_ptr_choice is not None:
-                vars.mlx.mlx_destroy_image(vars.mlx_ptr, vars.img_ptr_choice)
-            vars.img_ptr_choice = vars.mlx.mlx_new_image(
-                vars.mlx_ptr, 350, line
-            )
-            data, bpp, size_line, format = (
-                vars.mlx.mlx_get_data_addr(vars.img_ptr_choice)
-            )
-            draw_rectangle(
-                    0, 0, 350, line,
-                    0xFFFFFF, data, size_line
-                )
-            vars.mlx.mlx_put_image_to_window(
-                vars.mlx_ptr, vars.win_ptr,
-                vars.img_ptr_choice,
-                start_x - 10, start_y + k * line
-            )
+
         vars.mlx.mlx_string_put(
             vars.mlx_ptr, vars.win_ptr,
             start_x, start_y + k * line,
