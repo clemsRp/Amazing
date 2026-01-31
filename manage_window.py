@@ -2,8 +2,8 @@
 
 import random
 import time
-from utils import Vars, write_output
-from draw_functions import draw_maze, draw_cell, write_choices
+from utils import Vars, write_output, write_choices
+from draw_maze import draw_maze, draw_cell
 
 
 def execute_choice(vars: Vars, choice: int) -> None:
@@ -59,24 +59,14 @@ def manage_events(vars: Vars) -> None:
                 vars.choice = 4
             else:
                 vars.choice -= 1
-            vars.mlx.mlx_clear_window(vars.mlx_ptr, vars.win_ptr)
             write_choices(vars)
-            vars.mlx.mlx_put_image_to_window(
-                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
-                    vars.start_x, vars.start_y
-                )
 
         elif keycode in [65364, 65363]:
             if vars.choice == 4:
                 vars.choice = 1
             else:
                 vars.choice += 1
-            vars.mlx.mlx_clear_window(vars.mlx_ptr, vars.win_ptr)
             write_choices(vars)
-            vars.mlx.mlx_put_image_to_window(
-                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
-                    vars.start_x, vars.start_y
-                )
 
         elif keycode == 65421 or keycode == 65293:
             execute_choice(vars, vars.choice)

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 
 import sys
+import time
 import mlx as m
 
-from utils import Vars, init_variables
+from utils import Vars, init_variables, write_choices
 from generate_maze import MazeGenerator
-from draw_functions import draw_maze
+from draw_maze import draw_maze
 from manage_window import manage_events
 
 
@@ -15,6 +16,7 @@ def main(filename: str) -> None:
     '''
     g = MazeGenerator()
     vars = Vars()
+    vars.time_start = time.time()
     vars.mlx = m.Mlx()
     vars.mlx_ptr = vars.mlx.mlx_init()
 
@@ -30,6 +32,8 @@ def main(filename: str) -> None:
                 vars.mlx_ptr, vars.win_width, vars.win_height,
                 "!!! A-Maze-ing !!!"
             )
+
+    write_choices(vars)
 
     draw_maze(vars)
 
