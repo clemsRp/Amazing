@@ -1,188 +1,85 @@
 #!/usr/bin/env python3
 
-import mlx as m
 import random
-from draw_functions import draw_maze, draw_rectangle
-from generate_maze import MazeGenerator
+import time
+from utils import Vars, write_output
+from draw_functions import draw_maze, draw_cell, write_choices
 
 
-def draw_path_cell(
-            maze: list, x: int, y: int, cell_width: int,
-            border: int, color: int, data: list, size_line: int
-        ) -> None:
+def execute_choice(vars: Vars, choice: int) -> None:
     '''
-    Draw a path cell
+    Execute moves depending on the choice
     '''
-    temp_num = bin(int(maze[y][x], 16))[2:]
-    bin_num = "0" * (4 - len(temp_num)) + temp_num
-
-    # West
-    if bin_num[0] == "0":
-        draw_rectangle(
-            x * cell_width + border, y * cell_width, border,
-            cell_width + 2 * border, color, data, size_line
-        )
-
-    # South wall
-    if bin_num[1] == "0":
-        draw_rectangle(
-            x * cell_width, (y + 1) * cell_width,
-            cell_width + 2 * border, border, color, data, size_line
-        )
-
-    # East wall
-    if bin_num[2] == "0":
-        draw_rectangle(
-            (x + 1) * cell_width, y * cell_width, border,
-            cell_width + 2 * border, color, data, size_line
-        )
-
-    # North wall
-    if bin_num[3] == "0":
-        draw_rectangle(
-            x * cell_width, y * cell_width + border, cell_width + 2 * border,
-            border, color, data, size_line
-        )
-
-
-def manage_events(
-            filename: str, configs: dict, path: list, maze: list,
-            mlx: m.Mlx, mlx_ptr: int, win_ptr: int,
-            win_width: int, win_height: int, colors: list
-        ) -> None:
-    '''
-    Manage the key events
-    '''
-    choice = ""
-
-    def random_color() -> int:
-        '''
-        Return a color in hexa randomly generated
-        '''
-        r = random.randint(0, 255)
-        g = random.randint(0, 255)
-        b = random.randint(0, 255)
-        return (r << 16) | (g << 8) | b
-
-    def on_event(keycode, param) -> None:
-        '''
-        Define the behaviours depending on the key events
-        '''
-        (
-            filename,
-            configs,
-            mlx,
-            mlx_ptr,
-            win_ptr,
-            win_width,
-            win_height,
-        ) = param
-
-        nonlocal choice
-        nonlocal maze
-        nonlocal path
-        nonlocal colors
-
-        # 1
-        if keycode in (65436, 49) and choice != "1":
-            choice = "1"
-            mlx.mlx_clear_window(mlx_ptr, win_ptr)
-            draw_maze(
-                configs, path, maze, colors, mlx, mlx_ptr,
-                win_ptr, win_width, win_height, choice
-            )
-
-        # 2
-        elif keycode in (65433, 50) and choice != "2":
-            choice = "2"
-            mlx.mlx_clear_window(mlx_ptr, win_ptr)
-            draw_maze(
-                configs, path, maze, colors, mlx, mlx_ptr,
-                win_ptr, win_width, win_height, choice
-            )
-
-        # 3
-        elif keycode in (65435, 51) and choice != "3":
-            choice = "3"
-            mlx.mlx_clear_window(mlx_ptr, win_ptr)
-            draw_maze(
-                configs, path, maze, colors, mlx, mlx_ptr,
-                win_ptr, win_width, win_height, choice
-            )
-
-        # 4
-        elif keycode in (65430, 52) and choice != "4":
-            choice = "4"
-            mlx.mlx_clear_window(mlx_ptr, win_ptr)
-            draw_maze(
-                configs, path, maze, colors, mlx, mlx_ptr,
-                win_ptr, win_width, win_height, choice
-            )
-
-        # BACKSPACE
-        elif keycode == 65288 and choice != "":
-            choice = choice[:-1]
-            mlx.mlx_clear_window(mlx_ptr, win_ptr)
-            draw_maze(
-                configs, path, maze, colors, mlx, mlx_ptr,
-                win_ptr, win_width, win_height, choice
-            )
-
-        # ENTER
-        elif keycode in (65293, 65421) and choice in ["1", "2", "3", "4"]:
-            mlx.mlx_clear_window(mlx_ptr, win_ptr)
-
-            if choice == "1":
-                from a_maze_ing import write_output
-
-                choice = ""
-                g = MazeGenerator()
-                maze = g.generate_maze(filename)
-                configs = g.get_configs()
-                path = write_output(configs, maze)
-                colors = {
-                    "entry": 0x800080,
-                    "exit": 0xFF0000,
-                    "path": 0x000000,
-                    "isolate": 0xD3D3D3,
-                    "walls": 0xFFFF00
-                }
-                draw_maze(
-                    configs, path, maze, colors, mlx, mlx_ptr,
-                    win_ptr, win_width, win_height, choice
+    if choice == 1:
+        vars.is_hidden = True
+        vars.maze = vars.g.generate_maze(vars.filename)
+        vars.configs = vars.g.get_configs()
+        vars.path = write_output(vars.configs, vars.maze)
+        draw_maze(vars)
+    elif choice == 2:
+        draw_maze(vars)
+        if vars.is_hidden:
+            for (x, y) in vars.path[1:-1]:
+                draw_cell(vars, x, y, vars.colors["path"])
+                vars.mlx.mlx_put_image_to_window(
+                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
+                    vars.start_x, vars.start_y
                 )
+                time.sleep(0.0003)
+        vars.is_hidden = not vars.is_hidden
+    elif choice == 3:
+        vars.is_hidden = True
+        vars.colors = random.choice(vars.color_sets)
+        draw_maze(vars)
+    elif choice == 4:
+        vars.mlx.mlx_destroy_window(vars.mlx_ptr, vars.win_ptr)
+        vars.mlx.mlx_loop_exit(vars.mlx_ptr)
 
-            elif choice == "2":
-                choice = ""
-                if colors["path"] == 0x0000FF:
-                    colors["path"] = 0x000000
-                else:
-                    colors["path"] = 0x0000FF
 
-                draw_maze(
-                    configs, path, maze, colors, mlx, mlx_ptr,
-                    win_ptr, win_width, win_height, choice
+def manage_events(vars: Vars) -> None:
+    '''
+    Manage the multiple user interactions
+    '''
+
+    def on_key(keycode, param) -> None:
+        '''
+        Detect the pressed keys
+        '''
+        vars = param
+
+        if keycode in [65362, 65361]:
+            if vars.choice == 0:
+                vars.choice = 1
+            elif vars.choice == 1:
+                vars.choice = 4
+            else:
+                vars.choice -= 1
+            vars.mlx.mlx_clear_window(vars.mlx_ptr, vars.win_ptr)
+            vars.mlx.mlx_put_image_to_window(
+                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
+                    vars.start_x, vars.start_y
                 )
+            write_choices(vars)
 
-            elif choice == "3":
-                choice = ""
-                colors["walls"] = random_color()
-                draw_maze(
-                    configs, path, maze, colors, mlx, mlx_ptr,
-                    win_ptr, win_width, win_height, choice
+        elif keycode in [65364, 65363]:
+            if vars.choice == 4:
+                vars.choice = 1
+            else:
+                vars.choice += 1
+            vars.mlx.mlx_clear_window(vars.mlx_ptr, vars.win_ptr)
+            vars.mlx.mlx_put_image_to_window(
+                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
+                    vars.start_x, vars.start_y
                 )
+            write_choices(vars)
 
-            elif choice == "4":
-                mlx.mlx_destroy_window(mlx_ptr, win_ptr)
-                mlx.mlx_loop_exit(mlx_ptr)
+        elif keycode == 65421 or keycode == 65293:
+            execute_choice(vars, vars.choice)
 
-    mlx.mlx_hook(
-        win_ptr,
+    vars.mlx.mlx_hook(
+        vars.win_ptr,
         2,
         1 << 0,
-        on_event,
-        (
-            filename, configs, mlx, mlx_ptr,
-            win_ptr, win_width, win_height
-        )
+        on_key,
+        (vars)
     )

@@ -178,15 +178,14 @@ class MazeGenerator:
         not_visited.remove((start_x + 5, start_y + 4))
         not_visited.remove((start_x + 6, start_y + 4))
 
-    def generate_maze(self, filename: str) -> list:
+    def generate_maze(self, filename: str) -> list | None:
         '''
         Return the generated maze
         '''
         self.configs = self.set_config(filename)
 
         if self.configs is None:
-            # TODO: Chose what to do if invalid config
-            pass
+            return None
 
         maze = [
             ["F" for _ in range(self.configs["WIDTH"])]
