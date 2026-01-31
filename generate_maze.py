@@ -51,6 +51,11 @@ class MazeGenerator:
                                 must have only 2 values")
                     elif cle == "PERFECT":
                         res[cle] = val == "True"
+                    elif cle == "SEED":
+                        if val == "None":
+                            res[cle] = None
+                        else:
+                            res[cle] = int(val)
                     else:
                         res[cle] = val
 
@@ -114,45 +119,46 @@ class MazeGenerator:
         random.shuffle(nodes)
         return nodes
 
-    def backtracking(
-                self, maze: list, not_visited: list, current: tuple
-            ) -> None:
-        '''
-        Update the maze using backtracking
-        '''
-        stack = self.get_order(current)
-        not_visited.remove(current)
+    def algo(self, maze: list, not_visited: list, start: tuple) -> None:
+        stack = [start]
+        not_visited = set(not_visited)
 
-        for k in range(len(stack)):
-            next = stack[k]
-            if next not in not_visited:
-                continue
+        not_visited.remove(start)
 
-            start = maze[current[1]][current[0]]
-            end = maze[next[1]][next[0]]
-            if current[0] == next[0]:
-                # South
-                if current[1] + 1 == next[1]:
-                    start = hex(int(start, 16) & ~4)[2:].upper()
-                    end = hex(int(end, 16) & ~1)[2:].upper()
-                # North
-                elif current[1] - 1 == next[1]:
-                    start = hex(int(start, 16) & ~1)[2:].upper()
-                    end = hex(int(end, 16) & ~4)[2:].upper()
-            elif current[1] == next[1]:
-                # East
-                if current[0] + 1 == next[0]:
-                    start = hex(int(start, 16) & ~2)[2:].upper()
-                    end = hex(int(end, 16) & ~8)[2:].upper()
-                # West
-                elif current[0] - 1 == next[0]:
-                    start = hex(int(start, 16) & ~8)[2:].upper()
-                    end = hex(int(end, 16) & ~2)[2:].upper()
+        while stack:
+            current = stack[-1]
+            neighbors = [
+                    n for n in self.get_order(current) if n in not_visited
+                ]
 
-            maze[current[1]][current[0]] = start
-            maze[next[1]][next[0]] = end
+            if neighbors:
+                next_cell = random.choice(neighbors)
 
-            self.backtracking(maze, not_visited, next)
+                start_val = maze[current[1]][current[0]]
+                end_val = maze[next_cell[1]][next_cell[0]]
+
+                if current[0] == next_cell[0]:
+                    if current[1] + 1 == next_cell[1]:
+                        start_val = hex(int(start_val, 16) & ~4)[2:].upper()
+                        end_val = hex(int(end_val, 16) & ~1)[2:].upper()
+                    elif current[1] - 1 == next_cell[1]:
+                        start_val = hex(int(start_val, 16) & ~1)[2:].upper()
+                        end_val = hex(int(end_val, 16) & ~4)[2:].upper()
+                elif current[1] == next_cell[1]:
+                    if current[0] + 1 == next_cell[0]:
+                        start_val = hex(int(start_val, 16) & ~2)[2:].upper()
+                        end_val = hex(int(end_val, 16) & ~8)[2:].upper()
+                    elif current[0] - 1 == next_cell[0]:
+                        start_val = hex(int(start_val, 16) & ~8)[2:].upper()
+                        end_val = hex(int(end_val, 16) & ~2)[2:].upper()
+
+                maze[current[1]][current[0]] = start_val
+                maze[next_cell[1]][next_cell[0]] = end_val
+
+                stack.append(next_cell)
+                not_visited.remove(next_cell)
+            else:
+                stack.pop()
 
     def set_pattern(self, width: int, height: int, not_visited: list) -> None:
         '''
@@ -205,6 +211,8 @@ class MazeGenerator:
                     not_visited
                 )
 
-        self.backtracking(maze, not_visited, (0, 0))
+        if "SEED" in self.configs and self.configs["SEED"] is not None:
+            random.seed(self.configs['SEED'])
+        self.algo(maze, not_visited, (0, 0))
 
         return maze

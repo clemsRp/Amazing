@@ -219,7 +219,7 @@ def write_choices(vars: Vars) -> None:
     Write all the possible choices
     '''
     line = 20
-    start_x = vars.win_width // 2 - 365
+    start_x = vars.win_width // 2 - 357
     start_y = (vars.win_height + vars.img_height) // 2 - 50
     choices = [
         "=== A-Maze-ing ===",
@@ -259,11 +259,38 @@ def write_choices(vars: Vars) -> None:
         if vars.choice == k and k != 0:
             color = 0x000000
 
+        temp_x, temp_y = 0, 0
+        if k == 0:
+            temp_x, temp_y = 75, 10
         vars.mlx.mlx_string_put(
             vars.mlx_ptr, vars.win_ptr,
-            start_x, start_y + k * line,
+            start_x + temp_x, start_y + k * line - temp_y,
             color, choices[k]
         )
+
+    img = vars.mlx.mlx_new_image(
+        vars.mlx_ptr, 3, line * (len(choices) + 2)
+    )
+
+    data, bpp, size_line, format = (
+                vars.mlx.mlx_get_data_addr(img)
+            )
+
+    draw_rectangle(
+        0, 0, 3, line * (len(choices) + 2),
+        0xFFFFFF, data, size_line
+    )
+
+    vars.mlx.mlx_put_image_to_window(
+            vars.mlx_ptr, vars.win_ptr,
+            img,
+            start_x + 357, start_y - line
+        )
+
+    vars.mlx.mlx_string_put(
+        vars.mlx_ptr, vars.win_ptr, start_x + 375, start_y,
+        0xFFFFFF, "Shortest path"
+    )
 
 
 def draw_maze(vars: Vars) -> None:

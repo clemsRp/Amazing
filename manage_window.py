@@ -18,20 +18,20 @@ def execute_choice(vars: Vars, choice: int) -> None:
     elif choice == 2:
         draw_maze(vars)
         if vars.is_hidden:
-            for (x, y) in vars.path[1:-1]:
-                draw_cell(vars, x, y, vars.colors["path"])
-                vars.mlx.mlx_put_image_to_window(
-                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
-                    vars.start_x, vars.start_y
-                )
-                time.sleep(0.0003)
+            color = vars.colors["path"]
         else:
-            for (x, y) in vars.path[1:-1]:
-                draw_cell(vars, x, y, 0x000000)
-                vars.mlx.mlx_put_image_to_window(
-                    vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
-                    vars.start_x, vars.start_y
-                )
+            color = 0x000000
+
+        for (x, y) in vars.path[1:-1]:
+            draw_cell(vars, x, y, color)
+            vars.mlx.mlx_put_image_to_window(
+                vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
+                vars.start_x, vars.start_y
+            )
+            cond = vars.configs["WIDTH"] * vars.configs["HEIGHT"] < 3000
+            if not vars.is_hidden and cond:
+                time.sleep(0.000001)
+
         vars.is_hidden = not vars.is_hidden
     elif choice == 3:
         vars.colors = random.choice(vars.color_sets)
