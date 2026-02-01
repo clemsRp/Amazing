@@ -13,8 +13,7 @@ def execute_choice(vars: Vars, choice: int) -> None:
     Execute moves depending on the choice
     '''
     if choice == 1:
-        vars.maze = vars.g.generate_maze(vars.filename)
-        vars.configs = vars.g.get_configs()
+        vars.maze = vars.g.generate_maze()
         vars.path = write_output(vars.configs, vars.maze)
         for color in vars.color_sets:
             color["path_color"] = generate_gradient(
@@ -42,7 +41,9 @@ def execute_choice(vars: Vars, choice: int) -> None:
 
         vars.is_hidden = not vars.is_hidden
     elif choice == 3:
-        vars.colors = random.choice(vars.color_sets)
+        prev = vars.colors
+        while prev == vars.colors:
+            vars.colors = random.choice(vars.color_sets)
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
     elif choice == 4:
