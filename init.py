@@ -25,7 +25,7 @@ class Vars:
 def get_color_sets() -> list:
     color_sets = [
         {
-            "walls": 0x9FE8C3,
+            "walls": 0x70C1B3,       # avant start_path
             "entry": 0xFFD166,
             "exit": 0xFF8FAB,
             "start_path": 0xE8FFF7,
@@ -33,7 +33,7 @@ def get_color_sets() -> list:
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0xC7D8FF,
+            "walls": 0x6195ED,       # avant start_path
             "entry": 0xFFB703,
             "exit": 0x8ECAE6,
             "start_path": 0xF0F7FF,
@@ -41,7 +41,7 @@ def get_color_sets() -> list:
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0xFFD6E8,
+            "walls": 0xFFC7A2,       # après end_path
             "entry": 0xFFF1C1,
             "exit": 0xFFAD5C,
             "start_path": 0xFFF7ED,
@@ -49,7 +49,7 @@ def get_color_sets() -> list:
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0xBEEFE5,
+            "walls": 0x55C1A2,       # avant start_path
             "entry": 0xFFD6A5,
             "exit": 0xFFADAD,
             "start_path": 0xF1FFFB,
@@ -57,7 +57,7 @@ def get_color_sets() -> list:
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0xE6E6FA,
+            "walls": 0xD1C4E9,       # avant start_path
             "entry": 0xE9C46A,
             "exit": 0xF4A261,
             "start_path": 0xFFF7ED,

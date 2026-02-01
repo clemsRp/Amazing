@@ -230,8 +230,11 @@ class MazeGenerator:
                     res.append((current, node))
             i += 1
 
-        random.shuffle(res)
-        return res[:4]
+        res.sort(
+            key=lambda cells: abs(path.index(cells[0]) - path.index(cells[1])),
+            reverse=True
+        )
+        return res[:5]
 
     def generate_maze(self, filename: str) -> list | None:
         '''
