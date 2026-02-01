@@ -3,6 +3,7 @@
 import random
 from init import Vars
 from utils import write_output, write_choices
+from solve_maze import get_shortest_path
 from draw_maze import draw_maze, draw_cell
 from gradient import generate_gradient
 
@@ -18,6 +19,9 @@ def execute_choice(vars: Vars, choice: int) -> None:
     if choice == 1:
         vars.maze = vars.g.generate_maze()
         vars.path = write_output(vars.configs, vars.maze)
+        vars.first_path = get_shortest_path(
+                    vars.configs, vars.g.get_first_maze()
+            )[1]
         for color in vars.color_sets:
             color["path_color"] = generate_gradient(
                 color["start_path"], color["end_path"], len(vars.path) - 1
@@ -25,7 +29,6 @@ def execute_choice(vars: Vars, choice: int) -> None:
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
     elif choice == 2:
-        draw_maze(vars)
 
         for (x, y) in vars.path[1:-1]:
             if vars.is_hidden:
@@ -41,7 +44,6 @@ def execute_choice(vars: Vars, choice: int) -> None:
 
         vars.is_hidden = not vars.is_hidden
     elif choice == 3 and lim == 5:
-        draw_maze(vars)
 
         color = 0xFF0000
         path = vars.first_path[1:-1]
