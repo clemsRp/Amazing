@@ -4,7 +4,8 @@ import sys
 import time
 import mlx as m
 
-from utils import Vars, init_variables, write_choices
+from init import Vars, init_variables
+from utils import write_choices
 from generate_maze import MazeGenerator
 from draw_maze import draw_maze
 from manage_window import manage_events

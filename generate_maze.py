@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import random
+from solve_maze import get_shortest_path
 
 
 class MazeGenerator:
@@ -119,7 +120,36 @@ class MazeGenerator:
         random.shuffle(nodes)
         return nodes
 
+    def break_wall(
+                self, maze: list, current: tuple, next: tuple
+            ) -> tuple:
+        '''
+        return the value of the cells after breaking their commom wall
+        '''
+        start_val = maze[current[1]][current[0]]
+        end_val = maze[next[1]][next[0]]
+
+        if current[0] == next[0]:
+            if current[1] + 1 == next[1]:
+                start_val = hex(int(start_val, 16) & ~4)[2:].upper()
+                end_val = hex(int(end_val, 16) & ~1)[2:].upper()
+            elif current[1] - 1 == next[1]:
+                start_val = hex(int(start_val, 16) & ~1)[2:].upper()
+                end_val = hex(int(end_val, 16) & ~4)[2:].upper()
+        elif current[1] == next[1]:
+            if current[0] + 1 == next[0]:
+                start_val = hex(int(start_val, 16) & ~2)[2:].upper()
+                end_val = hex(int(end_val, 16) & ~8)[2:].upper()
+            elif current[0] - 1 == next[0]:
+                start_val = hex(int(start_val, 16) & ~8)[2:].upper()
+                end_val = hex(int(end_val, 16) & ~2)[2:].upper()
+
+        return start_val, end_val
+
     def algo(self, maze: list, not_visited: list, start: tuple) -> None:
+        '''
+        Bonus algorithme that generate the maze
+        '''
         stack = [start]
         not_visited = set(not_visited)
 
@@ -134,26 +164,10 @@ class MazeGenerator:
             if neighbors:
                 next_cell = random.choice(neighbors)
 
-                start_val = maze[current[1]][current[0]]
-                end_val = maze[next_cell[1]][next_cell[0]]
+                res = self.break_wall(maze, current, next_cell)
 
-                if current[0] == next_cell[0]:
-                    if current[1] + 1 == next_cell[1]:
-                        start_val = hex(int(start_val, 16) & ~4)[2:].upper()
-                        end_val = hex(int(end_val, 16) & ~1)[2:].upper()
-                    elif current[1] - 1 == next_cell[1]:
-                        start_val = hex(int(start_val, 16) & ~1)[2:].upper()
-                        end_val = hex(int(end_val, 16) & ~4)[2:].upper()
-                elif current[1] == next_cell[1]:
-                    if current[0] + 1 == next_cell[0]:
-                        start_val = hex(int(start_val, 16) & ~2)[2:].upper()
-                        end_val = hex(int(end_val, 16) & ~8)[2:].upper()
-                    elif current[0] - 1 == next_cell[0]:
-                        start_val = hex(int(start_val, 16) & ~8)[2:].upper()
-                        end_val = hex(int(end_val, 16) & ~2)[2:].upper()
-
-                maze[current[1]][current[0]] = start_val
-                maze[next_cell[1]][next_cell[0]] = end_val
+                maze[current[1]][current[0]] = res[0]
+                maze[next_cell[1]][next_cell[0]] = res[1]
 
                 stack.append(next_cell)
                 not_visited.remove(next_cell)
@@ -183,6 +197,41 @@ class MazeGenerator:
         not_visited.remove((start_x + 4, start_y + 4))
         not_visited.remove((start_x + 5, start_y + 4))
         not_visited.remove((start_x + 6, start_y + 4))
+
+    def is_neighbour(self, cell1: tuple, cell2: tuple) -> bool:
+        '''
+        Return True if cell1 and cell2 are neighbours
+        '''
+        possibilities = [
+            [0, 1], [1, 0], [0, -1], [-1, 0]
+        ]
+        for pos in possibilities:
+            if cell1[0] == cell2[0] + pos[0] and cell1[1] == cell2[1] + pos[1]:
+                return True
+
+        return False
+
+    def get_shortcuts(self, maze: list) -> list:
+        '''
+        Return a list of a duo of nodes that are in the path
+        but not consecutives in the path order
+        '''
+        path = get_shortest_path(self.configs, maze)[1]
+
+        i = 0
+        res = []
+
+        while i < len(path):
+            current = path[i]
+            for node in path:
+                cond1 = i >= 0 and node != path[i - 1]
+                cond2 = i < len(path) - 1 and node != path[i + 1]
+                if self.is_neighbour(current, node) and cond1 and cond2:
+                    res.append((current, node))
+            i += 1
+
+        random.shuffle(res)
+        return res[:4]
 
     def generate_maze(self, filename: str) -> list | None:
         '''
@@ -214,5 +263,12 @@ class MazeGenerator:
         if "SEED" in self.configs and self.configs["SEED"] is not None:
             random.seed(self.configs['SEED'])
         self.algo(maze, not_visited, (0, 0))
+
+        if not self.configs["PERFECT"]:
+            nodes = self.get_shortcuts(maze)
+            for (cell1, cell2) in nodes:
+                res = self.break_wall(maze, cell1, cell2)
+                maze[cell1[1]][cell1[0]] = res[0]
+                maze[cell2[1]][cell2[0]] = res[1]
 
         return maze

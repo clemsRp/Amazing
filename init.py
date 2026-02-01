@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+
+import sys
+import random
+from generate_maze import MazeGenerator
+from gradient import generate_gradient
+
+
+class Vars:
+
+    def __init__(self) -> None:
+        '''
+        Initialize all the variables in order to use them later
+        '''
+        self.img_ptr = None
+        self.img_ptr_choice = None
+        self.choices = [
+            "Re-generate a new maze",
+            "Show/Hide path from entry to exit",
+            "Rotate maze colors",
+            "Quit"
+        ]
+
+
+def get_color_sets() -> list:
+    color_sets = [
+        {
+            "walls": 0x9FE8C3,
+            "entry": 0xFFD166,
+            "exit": 0xFF8FAB,
+            "start_path": 0xE8FFF7,
+            "end_path": 0x3ED6A6,
+            "isolate": 0xFFFFFF
+        },
+        {
+            "walls": 0xC7D8FF,
+            "entry": 0xFFB703,
+            "exit": 0x8ECAE6,
+            "start_path": 0xF0F7FF,
+            "end_path": 0x5FA8FF,
+            "isolate": 0xFFFFFF
+        },
+        {
+            "walls": 0xFFD6E8,
+            "entry": 0xFFF1C1,
+            "exit": 0xFFAD5C,
+            "start_path": 0xFFF7ED,
+            "end_path": 0xFF5D8F,
+            "isolate": 0xFFFFFF
+        },
+        {
+            "walls": 0xBEEFE5,
+            "entry": 0xFFD6A5,
+            "exit": 0xFFADAD,
+            "start_path": 0xF1FFFB,
+            "end_path": 0x2EC4B6,
+            "isolate": 0xFFFFFF
+        },
+        {
+            "walls": 0xE6E6FA,
+            "entry": 0xE9C46A,
+            "exit": 0xF4A261,
+            "start_path": 0xFFF7ED,
+            "end_path": 0xE76F51,
+            "isolate": 0xFFFFFF
+        }
+    ]
+
+    return color_sets
+
+
+def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
+    '''
+    Init the vars class with all the variables
+    '''
+    from utils import write_output
+
+    vars.maze = g.generate_maze(filename)
+    if vars.maze is None:
+        sys.exit(0)
+
+    vars.g = g
+    vars.filename = filename
+    vars.configs = g.get_configs()
+    vars.path = write_output(vars.configs, vars.maze)
+
+    vars.win_width = 3840
+    vars.win_height = 1850
+    vars.line = 20
+    vars.cell_width = (vars.win_width - 250) // vars.configs["WIDTH"]
+    if vars.configs["HEIGHT"] >= vars.configs["WIDTH"]:
+        vars.cell_width = (vars.win_height - 250) // vars.configs["HEIGHT"]
+    vars.cell_width = min(vars.cell_width, 50)
+    vars.border = int(vars.cell_width * 14 / 100)
+    vars.img_width = 2 * vars.border
+    vars.img_width += vars.cell_width * vars.configs["WIDTH"]
+    vars.img_height = 2 * vars.border
+    vars.img_height += vars.cell_width * vars.configs["HEIGHT"]
+    vars.start_x = (vars.win_width - vars.img_width) // 2
+    vars.start_y = 0
+
+    vars.color_sets = get_color_sets()
+    for color in vars.color_sets:
+        color["path_color"] = generate_gradient(
+            color["start_path"], color["end_path"], len(vars.path) - 1
+        )
+    vars.colors = random.choice(vars.color_sets)
+
+    vars.choice = 0
+    vars.is_hidden = True

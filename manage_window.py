@@ -2,8 +2,10 @@
 
 import random
 import time
-from utils import Vars, write_output, write_choices
+from init import Vars
+from utils import write_output, write_choices
 from draw_maze import draw_maze, draw_cell
+from gradient import generate_gradient
 
 
 def execute_choice(vars: Vars, choice: int) -> None:
@@ -14,15 +16,20 @@ def execute_choice(vars: Vars, choice: int) -> None:
         vars.maze = vars.g.generate_maze(vars.filename)
         vars.configs = vars.g.get_configs()
         vars.path = write_output(vars.configs, vars.maze)
+        for color in vars.color_sets:
+            color["path_color"] = generate_gradient(
+                color["start_path"], color["end_path"], len(vars.path) - 1
+            )
         draw_maze(vars)
+        vars.mlx.mlx_do_sync(vars.mlx_ptr)
     elif choice == 2:
         draw_maze(vars)
-        if vars.is_hidden:
-            color = vars.colors["path"]
-        else:
-            color = 0x000000
 
         for (x, y) in vars.path[1:-1]:
+            if vars.is_hidden:
+                color = vars.colors["path_color"][vars.path.index((x, y))]
+            else:
+                color = 0x000000
             draw_cell(vars, x, y, color)
             vars.mlx.mlx_put_image_to_window(
                 vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
@@ -31,11 +38,13 @@ def execute_choice(vars: Vars, choice: int) -> None:
             cond = vars.configs["WIDTH"] * vars.configs["HEIGHT"] < 3000
             if not vars.is_hidden and cond:
                 time.sleep(0.000001)
+            vars.mlx.mlx_do_sync(vars.mlx_ptr)
 
         vars.is_hidden = not vars.is_hidden
     elif choice == 3:
         vars.colors = random.choice(vars.color_sets)
         draw_maze(vars)
+        vars.mlx.mlx_do_sync(vars.mlx_ptr)
     elif choice == 4:
         vars.mlx.mlx_destroy_window(vars.mlx_ptr, vars.win_ptr)
         vars.mlx.mlx_loop_exit(vars.mlx_ptr)

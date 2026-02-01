@@ -1,111 +1,8 @@
 #!/usr/bin/env python3
 
-import sys
-import random
-from generate_maze import MazeGenerator
+from init import Vars
 from solve_maze import get_shortest_path
 from draw_functions import draw_rectangle
-
-
-class Vars:
-
-    def __init__(self) -> None:
-        '''
-        Initialize all the variables in order to use them later
-        '''
-        self.img_ptr = None
-        self.img_ptr_choice = None
-        self.choices = [
-            "Re-generate a new maze",
-            "Show/Hide path from entry to exit",
-            "Rotate maze colors",
-            "Quit"
-        ]
-
-
-def get_color_sets() -> list:
-    '''
-    Return the multiple combinaisons of colors
-    '''
-    color_sets = [
-        {
-            "walls": 0xFFB3BA, "entry": 0xBAFFC9, "exit": 0xBAE1FF,
-            "path": 0xFFFACD, "isolate": 0xD9BAFF
-        },
-        {
-            "walls": 0xBAE1FF, "entry": 0xFFB3BA, "exit": 0xD9BAFF,
-            "path": 0xBAFFC9, "isolate": 0xFFFACD
-        },
-        {
-            "walls": 0xD9BAFF, "entry": 0xFFFACD, "exit": 0xBAE1FF,
-            "path": 0xFFB3BA, "isolate": 0xBAFFC9
-        },
-        {
-            "walls": 0xBAFFC9, "entry": 0xD9BAFF, "exit": 0xFFFACD,
-            "path": 0xBAE1FF, "isolate": 0xFFB3BA
-        },
-        {
-            "walls": 0xFFFACD, "entry": 0xBAE1FF, "exit": 0xBAFFC9,
-            "path": 0xD9BAFF, "isolate": 0xFFB3BA
-        },
-        {
-            "walls": 0xBAE1FF, "entry": 0xD9BAFF, "exit": 0xFFB3BA,
-            "path": 0xBAFFC9, "isolate": 0xFFFACD
-        },
-        {
-            "walls": 0xFFB3BA, "entry": 0xBAE1FF, "exit": 0xBAFFC9,
-            "path": 0xD9BAFF, "isolate": 0xFFFACD
-        },
-        {
-            "walls": 0xD9BAFF, "entry": 0xBAFFC9, "exit": 0xFFB3BA,
-            "path": 0xBAE1FF, "isolate": 0xFFFACD
-        },
-        {
-            "walls": 0xBAFFC9, "entry": 0xFFFACD, "exit": 0xD9BAFF,
-            "path": 0xFFB3BA, "isolate": 0xBAE1FF
-        },
-        {
-            "walls": 0xFFFACD, "entry": 0xBAFFC9, "exit": 0xBAE1FF,
-            "path": 0xD9BAFF, "isolate": 0xFFB3BA
-        }
-    ]
-
-    return color_sets
-
-
-def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
-    '''
-    Init the vars class with all the variables
-    '''
-    vars.maze = g.generate_maze(filename)
-    if vars.maze is None:
-        sys.exit(0)
-
-    vars.g = g
-    vars.filename = filename
-    vars.configs = g.get_configs()
-    vars.path = write_output(vars.configs, vars.maze)
-
-    vars.win_width = 3840
-    vars.win_height = 1850
-    vars.line = 20
-    vars.cell_width = (vars.win_width - 250) // vars.configs["WIDTH"]
-    if vars.configs["HEIGHT"] >= vars.configs["WIDTH"]:
-        vars.cell_width = (vars.win_height - 250) // vars.configs["HEIGHT"]
-    vars.cell_width = min(vars.cell_width, 50)
-    vars.border = int(vars.cell_width * 14 / 100)
-    vars.img_width = 2 * vars.border
-    vars.img_width += vars.cell_width * vars.configs["WIDTH"]
-    vars.img_height = 2 * vars.border
-    vars.img_height += vars.cell_width * vars.configs["HEIGHT"]
-    vars.start_x = (vars.win_width - vars.img_width) // 2
-    vars.start_y = 0
-
-    vars.color_sets = get_color_sets()
-    vars.colors = random.choice(vars.color_sets)
-
-    vars.choice = 0
-    vars.is_hidden = True
 
 
 def write_output(configs: dict, maze: list) -> list:
@@ -137,7 +34,7 @@ def write_choices(vars: Vars) -> None:
     '''
     Write the menu
     '''
-    start_x = vars.win_width // 2 - 175
+    start_x = vars.win_width // 2 - 165
     start_y = (vars.win_height + vars.img_height) // 2 - 50
 
     if vars.img_ptr_choice is None:
@@ -146,7 +43,7 @@ def write_choices(vars: Vars) -> None:
         )
         vars.mlx.mlx_string_put(
             vars.mlx_ptr, vars.win_ptr,
-            start_x + 87, start_y - int(1.5 * vars.line),
+            start_x + 87, start_y - int(1.3 * vars.line),
             0xFFFFFF, "=== A-Maze-ing ==="
         )
 

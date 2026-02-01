@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from utils import Vars
+from init import Vars
 from draw_functions import draw_rectangle
 
 
@@ -154,7 +154,7 @@ def draw_cell(vars: Vars, x: int, y: int, path_color=None) -> None:
     elif (x, y) == vars.configs["EXIT"]:
         color = vars.colors["exit"]
     elif (x, y) in vars.path and not vars.is_hidden:
-        color = vars.colors["path"]
+        color = vars.colors["path_color"][vars.path.index((x, y))]
     elif vars.maze[y][x] == "F":
         color = vars.colors["isolate"]
 
