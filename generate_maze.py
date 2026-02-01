@@ -9,99 +9,10 @@ class MazeGenerator:
     Class for the maze generation
     '''
 
-    def __init__(self) -> None:
+    def __init__(self, configs: dict) -> None:
+        self.configs = configs
+        self.first_maze = []
         self.maze = []
-        self.configs = {}
-
-    def set_config(self, filename: str) -> dict | None:
-        '''
-        Return the configs if they are valid, else None
-        '''
-        try:
-            configs = {}
-            with open(filename, 'r') as f:
-
-                # Get the configs
-                content = f.read()
-                content = content.split("\n")
-                total = 0
-                for elem in content:
-                    if elem == "":
-                        continue
-                    if elem[0] != "#":
-                        res = elem.split('=')
-                        if len(res) != 2:
-                            raise Exception("Line format must be KEY=VALUE")
-                        key, val = res
-                        configs[key] = val
-                        total += 1
-
-                if total < 6:
-                    raise Exception("Invalid number of parameters")
-
-                res = {}
-
-                # Convert the string configs into correct types
-                for (cle, val) in configs.items():
-                    if cle in ["WIDTH", "HEIGHT"]:
-                        res[cle] = int(val)
-                    elif cle in ["ENTRY", "EXIT"]:
-                        res[cle] = tuple(int(coor) for coor in val.split(","))
-                        if len(res[cle]) != 2:
-                            raise Exception("Invalid coordinate, \
-                                must have only 2 values")
-                    elif cle == "PERFECT":
-                        res[cle] = val == "True"
-                    elif cle == "SEED":
-                        if val == "None":
-                            res[cle] = None
-                        else:
-                            res[cle] = int(val)
-                    else:
-                        res[cle] = val
-
-                # Check that mandatory keys are present
-                if "WIDTH" not in res:
-                    raise Exception("'WIDTH' key is missing")
-                if "HEIGHT" not in res:
-                    raise Exception("'HEIGHT' key is missing")
-                if "ENTRY" not in res:
-                    raise Exception("'ENTRY' key is missing")
-                if "EXIT" not in res:
-                    raise Exception("'EXIT' key is missing")
-                if "OUTPUT_FILE" not in res:
-                    raise Exception("'OUTPUT_FILE' key is missing")
-                if "PERFECT" not in res:
-                    raise Exception("'PERFECT' key is missing")
-
-                # Verify that the configs are valid
-                if res["ENTRY"][0] >= res["WIDTH"]:
-                    raise Exception("Entry coordinates \
-                        are not inside the maze limits")
-                if res["EXIT"][0] >= res["WIDTH"]:
-                    raise Exception("Exit coordinates \
-                        are not inside the maze limits")
-                if res["ENTRY"][1] >= res["HEIGHT"]:
-                    raise Exception("Entry coordinates \
-                        are not inside the maze limits")
-                if res["EXIT"][1] >= res["HEIGHT"]:
-                    raise Exception("Exit coordinates \
-                        are not inside the maze limits")
-
-                if res["ENTRY"] == res["EXIT"]:
-                    raise Exception("Entry and exit must be different")
-
-            return res
-
-        except Exception as e:
-            print("Error:", e)
-            return None
-
-    def get_configs(self) -> dict:
-        '''
-        Return the maze configs
-        '''
-        return self.configs
 
     def get_order(self, coor: tuple) -> list:
         '''
@@ -226,7 +137,9 @@ class MazeGenerator:
             for node in path:
                 cond1 = i >= 0 and node != path[i - 1]
                 cond2 = i < len(path) - 1 and node != path[i + 1]
-                if self.is_neighbour(current, node) and cond1 and cond2:
+                cond3 = (node, current) not in res
+                conds = cond1 and cond2 and cond3
+                if self.is_neighbour(current, node) and conds:
                     res.append((current, node))
             i += 1
 
@@ -236,16 +149,14 @@ class MazeGenerator:
         )
         return res[:5]
 
-    def generate_maze(self, filename: str) -> list | None:
+    def generate_maze(self) -> list | None:
         '''
         Return the generated maze
         '''
-        self.configs = self.set_config(filename)
-
         if self.configs is None:
             return None
 
-        maze = [
+        self.maze = [
             ["F" for _ in range(self.configs["WIDTH"])]
             for _ in range(self.configs["HEIGHT"])
         ]
@@ -265,13 +176,13 @@ class MazeGenerator:
 
         if "SEED" in self.configs and self.configs["SEED"] is not None:
             random.seed(self.configs['SEED'])
-        self.algo(maze, not_visited, (0, 0))
+        self.algo(self.maze, not_visited, (0, 0))
 
         if not self.configs["PERFECT"]:
-            nodes = self.get_shortcuts(maze)
+            nodes = self.get_shortcuts(self.maze)
             for (cell1, cell2) in nodes:
-                res = self.break_wall(maze, cell1, cell2)
-                maze[cell1[1]][cell1[0]] = res[0]
-                maze[cell2[1]][cell2[0]] = res[1]
+                res = self.break_wall(self.maze, cell1, cell2)
+                self.maze[cell1[1]][cell1[0]] = res[0]
+                self.maze[cell2[1]][cell2[0]] = res[1]
 
-        return maze
+        return self.maze

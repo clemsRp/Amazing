@@ -43,7 +43,7 @@ def write_choices(vars: Vars) -> None:
         )
         vars.mlx.mlx_string_put(
             vars.mlx_ptr, vars.win_ptr,
-            start_x + 87, start_y - int(1.3 * vars.line),
+            start_x + 87, start_y - 2 * vars.line,
             0xFFFFFF, "=== A-Maze-ing ==="
         )
 

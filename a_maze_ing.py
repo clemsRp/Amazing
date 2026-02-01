@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 
 import sys
-import time
 import mlx as m
 
-from init import Vars, init_variables
+from init import Vars, get_configs, init_variables
 from utils import write_choices
 from generate_maze import MazeGenerator
 from draw_maze import draw_maze
@@ -15,9 +14,9 @@ def main(filename: str) -> None:
     '''
     Open a window and draw the maze using minilibx
     '''
-    g = MazeGenerator()
     vars = Vars()
-    vars.time_start = time.time()
+    vars.configs = get_configs(filename)
+    g = MazeGenerator(vars.configs)
     vars.mlx = m.Mlx()
     vars.mlx_ptr = vars.mlx.mlx_init()
 

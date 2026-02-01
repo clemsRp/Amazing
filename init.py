@@ -17,9 +17,93 @@ class Vars:
         self.choices = [
             "Re-generate a new maze",
             "Show/Hide path from entry to exit",
+            "Show/Hide alternative path",
             "Rotate maze colors",
             "Quit"
         ]
+
+
+def get_configs(filename: str) -> dict | None:
+    '''
+    Return the configs if they are valid, else None
+    '''
+    try:
+        configs = {}
+        with open(filename, 'r') as f:
+
+            # Get the configs
+            content = f.read()
+            content = content.split("\n")
+            total = 0
+            for elem in content:
+                if elem == "":
+                    continue
+                if elem[0] != "#":
+                    res = elem.split('=')
+                    if len(res) != 2:
+                        raise Exception("Line format must be KEY=VALUE")
+                    key, val = res
+                    configs[key] = val
+                    total += 1
+            if total < 6:
+                raise Exception("Invalid number of parameters")
+
+            res = {}
+
+            # Convert the string configs into correct types
+            for (cle, val) in configs.items():
+                if cle in ["WIDTH", "HEIGHT"]:
+                    res[cle] = int(val)
+                elif cle in ["ENTRY", "EXIT"]:
+                    res[cle] = tuple(int(coor) for coor in val.split(","))
+                    if len(res[cle]) != 2:
+                        raise Exception("Invalid coordinate, \
+                            must have only 2 values")
+                elif cle == "PERFECT":
+                    res[cle] = val == "True"
+                elif cle == "SEED":
+                    if val == "None":
+                        res[cle] = None
+                    else:
+                        res[cle] = int(val)
+                else:
+                    res[cle] = val
+
+            # Check that mandatory keys are present
+            if "WIDTH" not in res:
+                raise Exception("'WIDTH' key is missing")
+            if "HEIGHT" not in res:
+                raise Exception("'HEIGHT' key is missing")
+            if "ENTRY" not in res:
+                raise Exception("'ENTRY' key is missing")
+            if "EXIT" not in res:
+                raise Exception("'EXIT' key is missing")
+            if "OUTPUT_FILE" not in res:
+                raise Exception("'OUTPUT_FILE' key is missing")
+            if "PERFECT" not in res:
+                raise Exception("'PERFECT' key is missing")
+
+            # Verify that the configs are valid
+            if res["ENTRY"][0] >= res["WIDTH"]:
+                raise Exception("Entry coordinates \
+                    are not inside the maze limits")
+            if res["EXIT"][0] >= res["WIDTH"]:
+                raise Exception("Exit coordinates \
+                    are not inside the maze limits")
+            if res["ENTRY"][1] >= res["HEIGHT"]:
+                raise Exception("Entry coordinates \
+                    are not inside the maze limits")
+            if res["EXIT"][1] >= res["HEIGHT"]:
+                raise Exception("Exit coordinates \
+                    are not inside the maze limits")
+            if res["ENTRY"] == res["EXIT"]:
+                raise Exception("Entry and exit must be different")
+
+        return res
+
+    except Exception as e:
+        print("Error:", e)
+        return None
 
 
 def get_color_sets() -> list:
@@ -75,13 +159,12 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
     '''
     from utils import write_output
 
-    vars.maze = g.generate_maze(filename)
+    vars.maze = g.generate_maze()
     if vars.maze is None:
         sys.exit(0)
 
     vars.g = g
     vars.filename = filename
-    vars.configs = g.get_configs()
     vars.path = write_output(vars.configs, vars.maze)
 
     vars.win_width = 3840
