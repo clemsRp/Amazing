@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 
 import random
-import time
 from init import Vars
 from utils import write_output, write_choices
+from solve_maze import get_shortest_path
 from draw_maze import draw_maze, draw_cell
 from gradient import generate_gradient
 
@@ -12,9 +12,16 @@ def execute_choice(vars: Vars, choice: int) -> None:
     '''
     Execute moves depending on the choice
     '''
+    lim = 4
+    if not vars.configs["PERFECT"]:
+        lim = 5
+
     if choice == 1:
         vars.maze = vars.g.generate_maze()
         vars.path = write_output(vars.configs, vars.maze)
+        vars.first_path = get_shortest_path(
+                    vars.configs, vars.g.get_first_maze()
+            )[1]
         for color in vars.color_sets:
             color["path_color"] = generate_gradient(
                 color["start_path"], color["end_path"], len(vars.path) - 1
@@ -22,7 +29,6 @@ def execute_choice(vars: Vars, choice: int) -> None:
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
     elif choice == 2:
-        draw_maze(vars)
 
         for (x, y) in vars.path[1:-1]:
             if vars.is_hidden:
@@ -34,17 +40,38 @@ def execute_choice(vars: Vars, choice: int) -> None:
                 vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
                 vars.start_x, vars.start_y
             )
-            cond = vars.configs["WIDTH"] * vars.configs["HEIGHT"] < 3000
-            if not vars.is_hidden and cond:
-                time.sleep(0.000001)
             vars.mlx.mlx_do_sync(vars.mlx_ptr)
 
         vars.is_hidden = not vars.is_hidden
-    elif choice == 4:
-        vars.colors = random.choice(vars.color_sets)
+    elif choice == 3 and lim == 5:
+
+        color = 0xFF0000
+        path = vars.first_path[1:-1]
+        for (x, y) in path:
+            if (x, y) in vars.path and not vars.is_hidden:
+                continue
+            if vars.is_hidden_2:
+                color += 1
+            else:
+                color = 0x000000
+            draw_cell(
+                vars, x, y, color
+            )
+            color += 1
+            vars.mlx.mlx_put_image_to_window(
+                vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
+                vars.start_x, vars.start_y
+            )
+            vars.mlx.mlx_do_sync(vars.mlx_ptr)
+        vars.is_hidden_2 = not vars.is_hidden_2
+
+    elif choice == lim - 1:
+        prev = vars.colors
+        while prev == vars.colors:
+            vars.colors = random.choice(vars.color_sets)
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
-    elif choice == 5:
+    elif choice == lim:
         vars.mlx.mlx_destroy_window(vars.mlx_ptr, vars.win_ptr)
         vars.mlx.mlx_loop_exit(vars.mlx_ptr)
 
@@ -60,17 +87,21 @@ def manage_events(vars: Vars) -> None:
         '''
         vars = param
 
+        lim = 4
+        if not vars.configs["PERFECT"]:
+            lim = 5
+
         if keycode in [65362, 65361]:
             if vars.choice == 0:
                 vars.choice = 1
             elif vars.choice == 1:
-                vars.choice = 5
+                vars.choice = lim
             else:
                 vars.choice -= 1
             write_choices(vars)
 
         elif keycode in [65364, 65363]:
-            if vars.choice == 5:
+            if vars.choice == lim:
                 vars.choice = 1
             else:
                 vars.choice += 1

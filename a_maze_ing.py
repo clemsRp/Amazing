@@ -14,8 +14,9 @@ def main(filename: str) -> None:
     '''
     Open a window and draw the maze using minilibx
     '''
-    vars = Vars()
-    vars.configs = get_configs(filename)
+    configs = get_configs(filename)
+    vars = Vars(configs["PERFECT"])
+    vars.configs = configs
     g = MazeGenerator(vars.configs)
     vars.mlx = m.Mlx()
     vars.mlx_ptr = vars.mlx.mlx_init()

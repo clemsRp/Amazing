@@ -2,25 +2,34 @@
 
 import sys
 import random
+from solve_maze import get_shortest_path
 from generate_maze import MazeGenerator
 from gradient import generate_gradient
 
 
 class Vars:
 
-    def __init__(self) -> None:
+    def __init__(self, perfect: bool) -> None:
         '''
         Initialize all the variables in order to use them later
         '''
         self.img_ptr = None
         self.img_ptr_choice = None
-        self.choices = [
-            "Re-generate a new maze",
-            "Show/Hide path from entry to exit",
-            "Show/Hide alternative path",
-            "Rotate maze colors",
-            "Quit"
-        ]
+        if perfect:
+            self.choices = [
+                "Re-generate a new maze",
+                "Show/Hide path from entry to exit",
+                "Rotate maze colors",
+                "Quit"
+            ]
+        else:
+            self.choices = [
+                "Re-generate a new maze",
+                "Show/Hide path from entry to exit",
+                "Show/Hide alternative path",
+                "Rotate maze colors",
+                "Quit"
+            ]
 
 
 def get_configs(filename: str) -> dict | None:
@@ -164,8 +173,10 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
         sys.exit(0)
 
     vars.g = g
-    vars.filename = filename
     vars.path = write_output(vars.configs, vars.maze)
+    vars.first_path = get_shortest_path(
+                vars.configs, vars.g.get_first_maze()
+        )[1]
 
     vars.win_width = 3840
     vars.win_height = 1850
@@ -191,3 +202,4 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
 
     vars.choice = 0
     vars.is_hidden = True
+    vars.is_hidden_2 = True
