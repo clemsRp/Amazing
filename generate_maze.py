@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import random
+import copy
 from solve_maze import get_shortest_path
 
 
@@ -12,6 +13,13 @@ class MazeGenerator:
     def __init__(self, configs: dict) -> None:
         self.configs = configs
         self.maze = []
+        self.first_maze = []
+
+    def get_first_maze(self) -> list:
+        '''
+        Return the first maze generated before modifications
+        '''
+        return self.first_maze
 
     def get_order(self, coor: tuple) -> list:
         '''
@@ -136,11 +144,7 @@ class MazeGenerator:
             for node in path:
                 cond1 = i >= 0 and node != path[i - 1]
                 cond2 = i < len(path) - 1 and node != path[i + 1]
-                cond3 = True
-                for (n1, n2) in res:
-                    if node in [n1, n2] or current in [n1, n2]:
-                        cond3 = False
-                conds = cond1 and cond2 and cond3
+                conds = cond1 and cond2
                 if self.is_neighbour(current, node) and conds:
                     res.append((current, node))
             i += 1
@@ -179,6 +183,8 @@ class MazeGenerator:
         if "SEED" in self.configs and self.configs["SEED"] is not None:
             random.seed(self.configs['SEED'])
         self.algo(self.maze, not_visited, (0, 0))
+
+        self.first_maze = copy.deepcopy(self.maze)
 
         if not self.configs["PERFECT"]:
             nodes = self.get_shortcuts(self.maze)
