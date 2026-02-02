@@ -156,7 +156,7 @@ def draw_cell(vars: Vars, x: int, y: int, path_color=None) -> None:
     elif (x, y) in vars.path and not vars.is_hidden:
         color = vars.colors["path_color"][vars.path.index((x, y))]
     elif (x, y) in vars.first_path and not vars.is_hidden_2:
-        color = 0xFF0000
+        color = vars.colors["first_path_color"][vars.first_path.index((x, y))]
     elif vars.maze[y][x] == "F":
         color = vars.colors["isolate"]
 

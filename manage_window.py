@@ -24,7 +24,12 @@ def execute_choice(vars: Vars, choice: int) -> None:
             )[1]
         for color in vars.color_sets:
             color["path_color"] = generate_gradient(
-                color["start_path"], color["end_path"], len(vars.path) - 1
+                color["start_path"], color["end_path"], len(vars.path)
+            )
+            color["first_path_color"] = generate_gradient(
+                color["start_first_path"],
+                color["end_first_path"],
+                len(vars.first_path)
             )
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
@@ -45,13 +50,13 @@ def execute_choice(vars: Vars, choice: int) -> None:
         vars.is_hidden = not vars.is_hidden
     elif choice == 3 and lim == 5:
 
-        color = 0xFF0000
         path = vars.first_path[1:-1]
-        for (x, y) in path:
+        for k in range(len(path)):
+            x, y = path[k]
             if (x, y) in vars.path and not vars.is_hidden:
                 continue
             if vars.is_hidden_2:
-                color += 1
+                color = vars.colors["first_path_color"][k]
             else:
                 color = 0x000000
             draw_cell(
