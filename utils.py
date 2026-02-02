@@ -66,6 +66,8 @@ def write_choices(vars: Vars) -> None:
     )
 
     vars.mlx.mlx_do_sync(vars.mlx_ptr)
+    vars.mlx.mlx_do_sync(vars.mlx_ptr)
+    vars.mlx.mlx_do_sync(vars.mlx_ptr)
 
     for k in range(len(vars.choices)):
         color = 0xFFFFFF
