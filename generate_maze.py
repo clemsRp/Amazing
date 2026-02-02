@@ -65,6 +65,76 @@ class MazeGenerator:
         maze[current[1]][current[0]] = start_val
         maze[next[1]][next[0]] = end_val
 
+    def wall_exists(
+        self, maze: list, current: tuple, next_cell: tuple
+    ) -> bool:
+        '''
+        Check if a wall exists between current and next_cell
+        '''
+        val = int(maze[current[1]][current[0]], 16)
+
+        if current[0] == next_cell[0]:
+            if current[1] + 1 == next_cell[1]:
+                return (val & 4) != 0  # South wall
+            elif current[1] - 1 == next_cell[1]:
+                return (val & 1) != 0  # North wall
+        elif current[1] == next_cell[1]:
+            if current[0] + 1 == next_cell[0]:
+                return (val & 2) != 0  # East wall
+            elif current[0] - 1 == next_cell[0]:
+                return (val & 8) != 0  # West wall
+
+        return False
+
+    def add_extra_passages(self, maze: list, not_visited: list) -> None:
+        '''
+        Add extra passages to create a non-perfect maze (with loops)
+        '''
+        width = self.configs["WIDTH"]
+        height = self.configs["HEIGHT"]
+
+        # Add extra walls (about 5% of total cells)
+        extra_walls = (width * height) * 0.05
+        if extra_walls < 1:
+            extra_walls = 1
+
+        attempts = 0
+        added = 0
+        max_attempts = extra_walls * 10
+
+        while added < extra_walls and attempts < max_attempts:
+            attempts += 1
+
+            # Random cell
+            x = random.randint(0, width - 1)
+            y = random.randint(0, height - 1)
+            current = (x, y)
+
+            # Get valid neighbors
+            neighbors = []
+            for add_x in [-1, 1]:
+                nx = x + add_x
+                if 0 <= nx < width:
+                    neighbors.append((nx, y))
+            for add_y in [-1, 1]:
+                ny = y + add_y
+                if 0 <= ny < height:
+                    neighbors.append((x, ny))
+
+            neighbors = [n for n in neighbors if n in not_visited]
+
+            if not neighbors:
+                continue
+
+            next_cell = random.choice(neighbors)
+
+            # Only remove if wall exists
+            if self.wall_exists(maze, current, next_cell):
+                self.break_wall(maze, current, next_cell)
+                added += 1
+
+        print(f"Added {added} extra passages for non-perfect maze")
+
     def algo_dfs(self, maze: list, not_visited: list, start: tuple) -> None:
         '''
         Bonus algorithme that generate the maze
@@ -190,29 +260,36 @@ class MazeGenerator:
             if union(current, next_cell):
                 self.break_wall(maze, current, next_cell)
 
-    def set_pattern(self, width: int, height: int, not_visited: list) -> None:
+    def set_pattern(self, width: int, height: int, not_visited: list) -> list:
         '''
         Remove the 42 pattern's nodes in order to draw the pattern
         '''
         start_x, start_y = (width - 7) // 2, (height - 5) // 2
-        not_visited.remove((start_x, start_y))
-        not_visited.remove((start_x, start_y + 1))
-        not_visited.remove((start_x, start_y + 2))
-        not_visited.remove((start_x + 1, start_y + 2))
-        not_visited.remove((start_x + 2, start_y + 2))
-        not_visited.remove((start_x + 2, start_y + 3))
-        not_visited.remove((start_x + 2, start_y + 4))
-        not_visited.remove((start_x + 4, start_y))
-        not_visited.remove((start_x + 5, start_y))
-        not_visited.remove((start_x + 6, start_y))
-        not_visited.remove((start_x + 6, start_y + 1))
-        not_visited.remove((start_x + 6, start_y + 2))
-        not_visited.remove((start_x + 5, start_y + 2))
-        not_visited.remove((start_x + 4, start_y + 2))
-        not_visited.remove((start_x + 4, start_y + 3))
-        not_visited.remove((start_x + 4, start_y + 4))
-        not_visited.remove((start_x + 5, start_y + 4))
-        not_visited.remove((start_x + 6, start_y + 4))
+        list_pattern = [
+            (start_x, start_y),
+            (start_x, start_y + 1),
+            (start_x, start_y + 2),
+            (start_x + 1, start_y + 2),
+            (start_x + 2, start_y + 2),
+            (start_x + 2, start_y + 3),
+            (start_x + 2, start_y + 4),
+            (start_x + 4, start_y),
+            (start_x + 5, start_y),
+            (start_x + 6, start_y),
+            (start_x + 6, start_y + 1),
+            (start_x + 6, start_y + 2),
+            (start_x + 5, start_y + 2),
+            (start_x + 4, start_y + 2),
+            (start_x + 4, start_y + 3),
+            (start_x + 4, start_y + 4),
+            (start_x + 5, start_y + 4),
+            (start_x + 6, start_y + 4),
+        ]
+        for elem in list_pattern:
+            if elem in not_visited:
+                not_visited.remove(elem)
+
+        return list_pattern
 
     def is_neighbour(self, cell1: tuple, cell2: tuple) -> bool:
         '''
@@ -296,9 +373,14 @@ class MazeGenerator:
 
         self.first_maze = copy.deepcopy(self.maze)
 
+        # if not self.configs["PERFECT"]:
+        #     nodes = self.get_shortcuts(self.maze)
+        #     for (cell1, cell2) in nodes:
+        #         self.break_wall(self.maze, cell1, cell2)
+
         if not self.configs["PERFECT"]:
             nodes = self.get_shortcuts(self.maze)
             for (cell1, cell2) in nodes:
-                self.break_wall(self.maze, cell1, cell2)
+                self.add_extra_passages(self.maze, not_visited)
 
         return self.maze
