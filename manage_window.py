@@ -16,6 +16,7 @@ def execute_choice(vars: Vars, choice: int) -> None:
     if not vars.configs["PERFECT"]:
         lim = 5
 
+    # Re-generate a new maze
     if choice == 1:
         vars.maze = vars.g.generate_maze()
         vars.path = write_output(vars.configs, vars.maze)
@@ -33,6 +34,8 @@ def execute_choice(vars: Vars, choice: int) -> None:
             )
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
+
+    # Show/Hide the shortest path from entry to exit
     elif choice == 2:
 
         for (x, y) in vars.path[1:-1]:
@@ -48,6 +51,9 @@ def execute_choice(vars: Vars, choice: int) -> None:
             vars.mlx.mlx_do_sync(vars.mlx_ptr)
 
         vars.is_hidden = not vars.is_hidden
+
+    # Show/Hide the alternative path if the maze isn't perfect
+    # else do nothing
     elif choice == 3 and lim == 5:
 
         path = vars.first_path[1:-1]
@@ -70,12 +76,15 @@ def execute_choice(vars: Vars, choice: int) -> None:
             vars.mlx.mlx_do_sync(vars.mlx_ptr)
         vars.is_hidden_2 = not vars.is_hidden_2
 
+    # Rotate all the maze colors
     elif choice == lim - 1:
         prev = vars.colors
         while prev == vars.colors:
             vars.colors = random.choice(vars.color_sets)
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
+
+    # Quit the mlx window
     elif choice == lim:
         vars.mlx.mlx_destroy_window(vars.mlx_ptr, vars.win_ptr)
         vars.mlx.mlx_loop_exit(vars.mlx_ptr)
@@ -96,6 +105,7 @@ def manage_events(vars: Vars) -> None:
         if not vars.configs["PERFECT"]:
             lim = 5
 
+        # Detect the KEY_UP or KEY_LEFT event
         if keycode in [65362, 65361]:
             if vars.choice == 0:
                 vars.choice = 1
@@ -105,6 +115,7 @@ def manage_events(vars: Vars) -> None:
                 vars.choice -= 1
             write_choices(vars)
 
+        # Detect the KEY_DOWN or KEY_RIGHT event
         elif keycode in [65364, 65363]:
             if vars.choice == lim:
                 vars.choice = 1
@@ -112,6 +123,7 @@ def manage_events(vars: Vars) -> None:
                 vars.choice += 1
             write_choices(vars)
 
+        # Detect the ENTER event
         elif keycode == 65421 or keycode == 65293:
             execute_choice(vars, vars.choice)
 

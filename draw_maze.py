@@ -5,6 +5,9 @@ from draw_functions import draw_rectangle
 
 
 def draw_borders(vars: Vars) -> None:
+    '''
+    Draw the external borders of the maze
+    '''
     # North
     draw_rectangle(
         0, 0,
@@ -202,4 +205,5 @@ def draw_maze(vars: Vars) -> None:
                 vars.start_x, vars.start_y
             )
 
+    # Wait the end of all the drawing functions
     vars.mlx.mlx_do_sync(vars.mlx_ptr)

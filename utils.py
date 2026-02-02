@@ -34,9 +34,11 @@ def write_choices(vars: Vars) -> None:
     '''
     Write the menu
     '''
+    # Set the position of the menu
     start_x = vars.win_width // 2 - 165
     start_y = (vars.win_height + vars.img_height) // 2 - 50
 
+    # Init the img if needed
     if vars.img_ptr_choice is None:
         vars.img_ptr_choice = vars.mlx.mlx_new_image(
             vars.mlx_ptr, 350, vars.line * len(vars.choices)
@@ -47,10 +49,12 @@ def write_choices(vars: Vars) -> None:
             0xFFFFFF, "=== A-Maze-ing ==="
         )
 
+    # Get the menu img variables
     data, bpp, size_line, format = (
         vars.mlx.mlx_get_data_addr(vars.img_ptr_choice)
     )
 
+    # Color the background of each choice
     for k in range(len(vars.choices)):
         back_color = 0x000000
         if k == vars.choice - 1:
@@ -60,15 +64,18 @@ def write_choices(vars: Vars) -> None:
             back_color, data, size_line
         )
 
+    # Add the image to the window
     vars.mlx.mlx_put_image_to_window(
         vars.mlx_ptr, vars.win_ptr, vars.img_ptr_choice,
         start_x, start_y
     )
 
+    # Wait a LOT for the functions end
     vars.mlx.mlx_do_sync(vars.mlx_ptr)
     vars.mlx.mlx_do_sync(vars.mlx_ptr)
     vars.mlx.mlx_do_sync(vars.mlx_ptr)
 
+    # Write all the choices on the menu
     for k in range(len(vars.choices)):
         color = 0xFFFFFF
         if k == vars.choice - 1:

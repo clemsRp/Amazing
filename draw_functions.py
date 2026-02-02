@@ -7,6 +7,7 @@ def put_pixel(
     Change the color of a pixel in an image at (x, y)
     '''
     index = y * size_line + x * 4
+    # Modifiy the RGBA values of a pixel
     data[index] = color & 0xFF
     data[index + 1] = (color >> 8) & 0xFF
     data[index + 2] = (color >> 16) & 0xFF

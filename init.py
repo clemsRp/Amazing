@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import sys
 import random
 from solve_maze import get_shortest_path
 from generate_maze import MazeGenerator
@@ -11,7 +10,7 @@ class Vars:
 
     def __init__(self, perfect: bool) -> None:
         '''
-        Initialize all the variables in order to use them later
+        Init the class in order to stock all the variables
         '''
         self.img_ptr = None
         self.img_ptr_choice = None
@@ -66,9 +65,12 @@ def get_configs(filename: str) -> dict | None:
                 elif cle in ["ENTRY", "EXIT"]:
                     res[cle] = tuple(int(coor) for coor in val.split(","))
                     if len(res[cle]) != 2:
-                        raise Exception("Invalid coordinate, \
-                            must have only 2 values")
+                        raise Exception("Invalid coordinate, "
+                                        "must have only 2 values")
                 elif cle == "PERFECT":
+                    if val not in ["True", "False"]:
+                        raise Exception("Perfect param must be "
+                                        "'True' or 'False'")
                     res[cle] = val == "True"
                 elif cle == "SEED":
                     if val == "None":
@@ -79,8 +81,8 @@ def get_configs(filename: str) -> dict | None:
                     algo = val.lower()
                     if algo not in ["dfs", "prim", "kruskal"]:
                         raise Exception(
-                            "Invalid algorithm. options: \
-                            dfs, prim, kruskal"
+                            "Invalid algorithm. options: "
+                            "dfs, prim, kruskal"
                         )
                     res[cle] = algo
                 else:
@@ -101,18 +103,22 @@ def get_configs(filename: str) -> dict | None:
                 raise Exception("'PERFECT' key is missing")
 
             # Verify that the configs are valid
-            if res["ENTRY"][0] >= res["WIDTH"]:
-                raise Exception("Entry coordinates \
-                    are not inside the maze limits")
-            if res["EXIT"][0] >= res["WIDTH"]:
-                raise Exception("Exit coordinates \
-                    are not inside the maze limits")
-            if res["ENTRY"][1] >= res["HEIGHT"]:
-                raise Exception("Entry coordinates \
-                    are not inside the maze limits")
-            if res["EXIT"][1] >= res["HEIGHT"]:
-                raise Exception("Exit coordinates \
-                    are not inside the maze limits")
+            if res["ENTRY"][0] < 0:
+                raise Exception("Entry coordinates must be positives")
+            if res["EXIT"][0] < 0:
+                raise Exception("Exit coordinates must be positives")
+            if res["ENTRY"][0] < 0 or res["ENTRY"][0] >= res["WIDTH"]:
+                raise Exception("Entry coordinates are not "
+                                "inside the maze limits")
+            if res["EXIT"][0] < 0 or res["EXIT"][0] >= res["WIDTH"]:
+                raise Exception("Exit coordinates are not "
+                                "inside the maze limits")
+            if res["ENTRY"][1] < 0 or res["ENTRY"][1] >= res["HEIGHT"]:
+                raise Exception("Entry coordinates are not "
+                                "inside the maze limits")
+            if res["EXIT"][1] < 0 or res["EXIT"][1] >= res["HEIGHT"]:
+                raise Exception("Exit coordinates are not "
+                                "inside the maze limits")
             if res["ENTRY"] == res["EXIT"]:
                 raise Exception("Entry and exit must be different")
 
@@ -124,6 +130,9 @@ def get_configs(filename: str) -> dict | None:
 
 
 def get_color_sets() -> list:
+    '''
+    Return the color sets that will be used for the visualization
+    '''
     color_sets = [
         {
             "walls": 0x70C1B3,
@@ -187,29 +196,45 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
 
     vars.maze = g.generate_maze()
     if vars.maze is None:
-        sys.exit(0)
+        return
 
     vars.g = g
+
+    # Get the path, first path and write the output in the filename file
     vars.path = write_output(vars.configs, vars.maze)
     vars.first_path = get_shortest_path(
                 vars.configs, vars.g.get_first_maze()
         )[1]
 
+    # Set the window width/height
     vars.win_width = 3840
     vars.win_height = 1850
-    vars.line = 20
+
+    # Set the cell size
     vars.cell_width = (vars.win_width - 250) // vars.configs["WIDTH"]
     if vars.configs["HEIGHT"] >= vars.configs["WIDTH"]:
         vars.cell_width = (vars.win_height - 250) // vars.configs["HEIGHT"]
     vars.cell_width = min(vars.cell_width, 50)
+
+    # Set the width of the walls of a cell
     vars.border = int(vars.cell_width * 14 / 100)
+
+    # Set the line size for the menu
+    vars.line = 20
+
+    # Maze img width
     vars.img_width = 2 * vars.border
     vars.img_width += vars.cell_width * vars.configs["WIDTH"]
+
+    # Maze height height
     vars.img_height = 2 * vars.border
     vars.img_height += vars.cell_width * vars.configs["HEIGHT"]
+
+    # Start of the maze img inside the window
     vars.start_x = (vars.win_width - vars.img_width) // 2
     vars.start_y = 0
 
+    # Set the colors varaibles adding the gradient variables
     vars.color_sets = get_color_sets()
     for color in vars.color_sets:
         color["path_color"] = generate_gradient(
@@ -221,8 +246,10 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
                 len(vars.first_path)
             )
 
+    # Chose a random combinaision of colors
     vars.colors = random.choice(vars.color_sets)
 
+    # Set some other varaibles for the choice and the display of the paths
     vars.choice = 0
     vars.is_hidden = True
     vars.is_hidden_2 = True
