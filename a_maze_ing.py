@@ -15,6 +15,8 @@ def main(filename: str) -> None:
     Open a window and draw the maze using minilibx
     '''
     configs = get_configs(filename)
+    if configs is None:
+        return
     vars = Vars(configs["PERFECT"])
     vars.configs = configs
     g = MazeGenerator(vars.configs)
@@ -23,7 +25,7 @@ def main(filename: str) -> None:
 
     if not vars.mlx_ptr:
         print("mlx_init a échoué")
-        exit(0)
+        return
 
     # Init of the multiple varaiables
     init_variables(vars, g, filename)

@@ -11,19 +11,23 @@ class MazeGenerator:
     '''
 
     def __init__(self, configs: dict) -> None:
+        '''
+        Init of the maze varaibles
+        '''
         self.configs = configs
         self.maze = []
         self.first_maze = []
 
     def get_first_maze(self) -> list:
         '''
-        Return the first maze generated before modifications
+        Return the first maze generated
+        before the perfect modifications
         '''
         return self.first_maze
 
     def get_order(self, coor: tuple) -> list:
         '''
-        Return the order to chose a node
+        Return a random order to chose the nodes
         '''
         nodes = []
         width, height = self.configs["WIDTH"], self.configs["HEIGHT"]
@@ -42,7 +46,7 @@ class MazeGenerator:
                 self, maze: list, current: tuple, next: tuple
             ) -> None:
         '''
-        return the value of the cells after breaking their commom wall
+        Break the common wall between 2 cells
         '''
         start_val = maze[current[1]][current[0]]
         end_val = maze[next[1]][next[0]]
@@ -265,11 +269,13 @@ class MazeGenerator:
             for _ in range(self.configs["HEIGHT"])
         ]
 
+        # Init of the not_visited node list
         not_visited = []
         for x in range(self.configs["WIDTH"]):
             for y in range(self.configs["HEIGHT"]):
                 not_visited.append((x, y))
 
+        # Set the 42 pattern if possible
         if self.configs["WIDTH"] < 9 or self.configs["HEIGHT"] < 7:
             print("Maze too small to include 42 pattern")
         else:
@@ -278,6 +284,7 @@ class MazeGenerator:
                     not_visited
                 )
 
+        # Set the seed if needed
         if "SEED" in self.configs and self.configs["SEED"] is not None:
             random.seed(self.configs['SEED'])
 
@@ -294,8 +301,11 @@ class MazeGenerator:
             print("Using DFS with Backtracking")
             self.algo_dfs(self.maze, not_visited, (0, 0))
 
+        # Set the first maze as the maze configuration
+        # before doing the perfect modifications
         self.first_maze = copy.deepcopy(self.maze)
 
+        # Does the perfect modification if needed
         if not self.configs["PERFECT"]:
             nodes = self.get_shortcuts(self.maze)
             for (cell1, cell2) in nodes:
