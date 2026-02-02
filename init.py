@@ -75,6 +75,14 @@ def get_configs(filename: str) -> dict | None:
                         res[cle] = None
                     else:
                         res[cle] = int(val)
+                elif cle == "ALGORITHM":
+                    algo = val.lower()
+                    if algo not in ["dfs", "prim", "kruskal"]:
+                        raise Exception(
+                            "Invalid algorithm. options: \
+                            dfs, prim, kruskal"
+                        )
+                    res[cle] = algo
                 else:
                     res[cle] = val
 
