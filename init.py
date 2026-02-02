@@ -126,47 +126,56 @@ def get_configs(filename: str) -> dict | None:
 def get_color_sets() -> list:
     color_sets = [
         {
-            "walls": 0x70C1B3,       # avant start_path
+            "walls": 0x70C1B3,
             "entry": 0xFFD166,
             "exit": 0xFF8FAB,
-            "start_path": 0xE8FFF7,
-            "end_path": 0x3ED6A6,
+            "start_path": 0xFFFBE6,
+            "end_path": 0xFFD93D,
+            "start_first_path": 0xF3E8FF,
+            "end_first_path": 0x9B5DE5,
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0x6195ED,       # avant start_path
+            "walls": 0x6195ED,
             "entry": 0xFFB703,
             "exit": 0x8ECAE6,
-            "start_path": 0xF0F7FF,
-            "end_path": 0x5FA8FF,
+            "start_path": 0xFFF5E1,
+            "end_path": 0xFFA500,
+            "start_first_path": 0xFFF1F8,
+            "end_first_path": 0xD16BA5,
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0xFFC7A2,       # après end_path
+            "walls": 0xFFC7A2,
             "entry": 0xFFF1C1,
             "exit": 0xFFAD5C,
-            "start_path": 0xFFF7ED,
-            "end_path": 0xFF5D8F,
+            "start_path": 0xE6F5FF,
+            "end_path": 0x3A86FF,
+            "start_first_path": 0xFBEAFF,
+            "end_first_path": 0xB5179E,
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0x55C1A2,       # avant start_path
+            "walls": 0x55C1A2,
             "entry": 0xFFD6A5,
             "exit": 0xFFADAD,
-            "start_path": 0xF1FFFB,
-            "end_path": 0x2EC4B6,
+            "start_path": 0xFFEBF0,
+            "end_path": 0xFF6B9D,
+            "start_first_path": 0xEAF6FF,
+            "end_first_path": 0x4361EE,
             "isolate": 0xFFFFFF
         },
         {
-            "walls": 0xD1C4E9,       # avant start_path
+            "walls": 0xD1C4E9,
             "entry": 0xE9C46A,
             "exit": 0xF4A261,
-            "start_path": 0xFFF7ED,
-            "end_path": 0xE76F51,
+            "start_path": 0xE8FFF9,
+            "end_path": 0x00D9A5,
+            "start_first_path": 0xF3E5FF,
+            "end_first_path": 0x7B2CBF,
             "isolate": 0xFFFFFF
         }
     ]
-
     return color_sets
 
 
@@ -204,8 +213,14 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
     vars.color_sets = get_color_sets()
     for color in vars.color_sets:
         color["path_color"] = generate_gradient(
-            color["start_path"], color["end_path"], len(vars.path) - 1
+            color["start_path"], color["end_path"], len(vars.path)
         )
+        color["first_path_color"] = generate_gradient(
+                color["start_first_path"],
+                color["end_first_path"],
+                len(vars.first_path)
+            )
+
     vars.colors = random.choice(vars.color_sets)
 
     vars.choice = 0
