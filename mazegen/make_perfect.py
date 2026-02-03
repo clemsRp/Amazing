@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import random
+from typing import Callable
 from mazegen.algo_utils import break_wall, wall_exists
 
 
@@ -20,7 +21,7 @@ def is_neighbour(cell1: tuple, cell2: tuple) -> bool:
 
 def get_shortcuts(
             configs: dict, maze: list,
-            get_shortest_path: callable
+            get_shortest_path: Callable
         ) -> list:
     '''
     Return a list of a duo of nodes that are in the path

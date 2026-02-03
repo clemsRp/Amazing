@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 
 import sys
-import mlx as m
 
-from init import Vars, get_configs, init_variables
+from init import Vars, get_configs
 from utils import write_choices
 from mazegen import MazeGenerator
 from draw_maze import draw_maze
@@ -15,26 +14,14 @@ def main(filename: str) -> None:
     Open a window and draw the maze using minilibx
     '''
     configs: dict = get_configs(filename)
-    if configs is None:
+    if "res" in configs and configs["res"] is None:
         return
-    vars: Vars = Vars(configs["PERFECT"])
-    vars.configs = configs
-    g: MazeGenerator = MazeGenerator(vars.configs)
-    vars.mlx: m.Mlx = m.Mlx()
-    vars.mlx_ptr: int = vars.mlx.mlx_init()
+    g: MazeGenerator = MazeGenerator(configs)
+    vars: Vars = Vars(g, filename, configs)
 
     if not vars.mlx_ptr:
         print("mlx_init a échoué")
         return
-
-    # Init of the multiple varaiables
-    init_variables(vars, g, filename)
-
-    # Init of the window
-    vars.win_ptr: int = vars.mlx.mlx_new_window(
-                vars.mlx_ptr, vars.win_width, vars.win_height,
-                "!!! A-Maze-ing !!!"
-            )
 
     write_choices(vars)
 
