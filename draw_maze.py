@@ -41,9 +41,9 @@ def draw_walls(vars: Vars, x: int, y: int) -> None:
     '''
     Draw the walls of a cell
     '''
-    num = vars.maze[y][x]
-    temp_num = bin(int(num, 16))[2:]
-    bin_num = "0" * (4 - len(temp_num)) + temp_num
+    num: str = vars.maze[y][x]
+    temp_num: str = bin(int(num, 16))[2:]
+    bin_num: str = "0" * (4 - len(temp_num)) + temp_num
 
     # West
     if bin_num[0] == "1":
@@ -87,12 +87,12 @@ def draw_corners(vars: Vars, x: int, y: int) -> None:
     Draw the corners of a cell if needed
     '''
     # Bottom Right
-    cond1 = x + 1 < vars.configs["WIDTH"] and x + 1 >= 0
-    cond2 = y + 1 < vars.configs["HEIGHT"] and y + 1 >= 0
+    cond1: bool = x + 1 < vars.configs["WIDTH"] and x + 1 >= 0
+    cond2: bool = y + 1 < vars.configs["HEIGHT"] and y + 1 >= 0
     if cond1 and cond2:
-        num = vars.maze[y + 1][x + 1]
-        temp_num = bin(int(num, 16))[2:]
-        bin_num = "0" * (4 - len(temp_num)) + temp_num
+        num: str = vars.maze[y + 1][x + 1]
+        temp_num: str = bin(int(num, 16))[2:]
+        bin_num: str = "0" * (4 - len(temp_num)) + temp_num
         if bin_num[0] == "1" and bin_num[3] == "1":
             draw_rectangle(
                 (x + 1) * vars.cell_width,
@@ -102,12 +102,12 @@ def draw_corners(vars: Vars, x: int, y: int) -> None:
             )
 
     # Bottom Left
-    cond1 = x - 1 < vars.configs["WIDTH"] and x - 1 >= 0
-    cond2 = y + 1 < vars.configs["HEIGHT"] and y + 1 >= 0
+    cond1: bool = x - 1 < vars.configs["WIDTH"] and x - 1 >= 0
+    cond2: bool = y + 1 < vars.configs["HEIGHT"] and y + 1 >= 0
     if cond1 and cond2:
-        num = vars.maze[y + 1][x - 1]
-        temp_num = bin(int(num, 16))[2:]
-        bin_num = "0" * (4 - len(temp_num)) + temp_num
+        num: str = vars.maze[y + 1][x - 1]
+        temp_num: str = bin(int(num, 16))[2:]
+        bin_num: str = "0" * (4 - len(temp_num)) + temp_num
         if bin_num[2] == "1" and bin_num[3] == "1":
             draw_rectangle(
                 x * vars.cell_width + vars.border,
@@ -117,12 +117,12 @@ def draw_corners(vars: Vars, x: int, y: int) -> None:
             )
 
     # Top Left
-    cond1 = x - 1 < vars.configs["WIDTH"] and x - 1 >= 0
-    cond2 = y - 1 < vars.configs["HEIGHT"] and y - 1 >= 0
+    cond1: bool = x - 1 < vars.configs["WIDTH"] and x - 1 >= 0
+    cond2: bool = y - 1 < vars.configs["HEIGHT"] and y - 1 >= 0
     if cond1 and cond2:
-        num = vars.maze[y - 1][x - 1]
-        temp_num = bin(int(num, 16))[2:]
-        bin_num = "0" * (4 - len(temp_num)) + temp_num
+        num: str = vars.maze[y - 1][x - 1]
+        temp_num: str = bin(int(num, 16))[2:]
+        bin_num: str = "0" * (4 - len(temp_num)) + temp_num
         if bin_num[2] == "1" and bin_num[1] == "1":
             draw_rectangle(
                 x * vars.cell_width + vars.border,
@@ -132,12 +132,12 @@ def draw_corners(vars: Vars, x: int, y: int) -> None:
             )
 
     # Top Right
-    cond1 = x + 1 < vars.configs["WIDTH"] and x + 1 >= 0
-    cond2 = y - 1 < vars.configs["HEIGHT"] and y - 1 >= 0
+    cond1: bool = x + 1 < vars.configs["WIDTH"] and x + 1 >= 0
+    cond2: bool = y - 1 < vars.configs["HEIGHT"] and y - 1 >= 0
     if cond1 and cond2:
-        num = vars.maze[y - 1][x + 1]
-        temp_num = bin(int(num, 16))[2:]
-        bin_num = "0" * (4 - len(temp_num)) + temp_num
+        num: str = vars.maze[y - 1][x + 1]
+        temp_num: str = bin(int(num, 16))[2:]
+        bin_num: str = "0" * (4 - len(temp_num)) + temp_num
         if bin_num[0] == "1" and bin_num[1] == "1":
             draw_rectangle(
                 (x + 1) * vars.cell_width,
@@ -147,11 +147,11 @@ def draw_corners(vars: Vars, x: int, y: int) -> None:
             )
 
 
-def draw_cell(vars: Vars, x: int, y: int, path_color=None) -> None:
+def draw_cell(vars: Vars, x: int, y: int, path_color: int = None) -> None:
     '''
     Draw a cell color and her walls in the maze
     '''
-    color = 0x000000
+    color: int = 0x000000
     if (x, y) == vars.configs["ENTRY"]:
         color = vars.colors["entry"]
     elif (x, y) == vars.configs["EXIT"]:

@@ -12,15 +12,15 @@ def execute_choice(vars: Vars, choice: int) -> None:
     '''
     Execute moves depending on the choice
     '''
-    lim = 4
+    lim: int = 4
     if not vars.configs["PERFECT"]:
         lim = 5
 
     # Re-generate a new maze
     if choice == 1:
-        vars.maze = vars.g.generate_maze()
-        vars.path = write_output(vars.configs, vars.maze)
-        vars.first_path = get_shortest_path(
+        vars.maze: list = vars.g.generate_maze()
+        vars.path: list = write_output(vars.configs, vars.maze)
+        vars.first_path: list = get_shortest_path(
                     vars.configs, vars.g.get_first_maze()
             )[1]
         for color in vars.color_sets:
@@ -40,9 +40,9 @@ def execute_choice(vars: Vars, choice: int) -> None:
 
         for (x, y) in vars.path[1:-1]:
             if vars.is_hidden:
-                color = vars.colors["path_color"][vars.path.index((x, y))]
+                color: int = vars.colors["path_color"][vars.path.index((x, y))]
             else:
-                color = 0x000000
+                color: int = 0x000000
             draw_cell(vars, x, y, color)
             vars.mlx.mlx_put_image_to_window(
                 vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
@@ -50,37 +50,38 @@ def execute_choice(vars: Vars, choice: int) -> None:
             )
             vars.mlx.mlx_do_sync(vars.mlx_ptr)
 
-        vars.is_hidden = not vars.is_hidden
+        vars.is_hidden: bool = not vars.is_hidden
 
     # Show/Hide the alternative path if the maze isn't perfect
     # else do nothing
     elif choice == 3 and lim == 5:
 
-        path = vars.first_path[1:-1]
+        path: list = vars.first_path[1:-1]
         for k in range(len(path)):
+            x: int
+            y: int
             x, y = path[k]
             if (x, y) in vars.path and not vars.is_hidden:
                 continue
             if vars.is_hidden_2:
-                color = vars.colors["first_path_color"][k]
+                color: int = vars.colors["first_path_color"][k]
             else:
-                color = 0x000000
+                color: int = 0x000000
             draw_cell(
                 vars, x, y, color
             )
-            color += 1
             vars.mlx.mlx_put_image_to_window(
                 vars.mlx_ptr, vars.win_ptr, vars.img_ptr,
                 vars.start_x, vars.start_y
             )
             vars.mlx.mlx_do_sync(vars.mlx_ptr)
-        vars.is_hidden_2 = not vars.is_hidden_2
+        vars.is_hidden_2: int = not vars.is_hidden_2
 
     # Rotate all the maze colors
     elif choice == lim - 1:
-        prev = vars.colors
+        prev: dict = vars.colors
         while prev == vars.colors:
-            vars.colors = random.choice(vars.color_sets)
+            vars.colors: dict = random.choice(vars.color_sets)
         draw_maze(vars)
         vars.mlx.mlx_do_sync(vars.mlx_ptr)
 
@@ -99,9 +100,9 @@ def manage_events(vars: Vars) -> None:
         '''
         Detect the pressed keys
         '''
-        vars = param
+        vars: Vars = param
 
-        lim = 4
+        lim: int = 4
         if not vars.configs["PERFECT"]:
             lim = 5
 

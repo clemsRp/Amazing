@@ -35,12 +35,12 @@ def write_choices(vars: Vars, state: bool = False) -> None:
     Write the menu
     '''
     # Set the position of the menu
-    start_x = vars.win_width // 2 - 165
-    start_y = (vars.win_height + vars.img_height) // 2 - 50
+    start_x: int = vars.win_width // 2 - 165
+    start_y: int = (vars.win_height + vars.img_height) // 2 - 50
 
     # Init the img if needed
     if vars.img_ptr_choice is None:
-        vars.img_ptr_choice = [
+        vars.img_ptr_choice: list = [
                 vars.mlx.mlx_new_image(
                     vars.mlx_ptr, 350, vars.line
                 ) for k in range(len(vars.choices))
@@ -53,7 +53,7 @@ def write_choices(vars: Vars, state: bool = False) -> None:
         )
 
     # Get the menu img variables
-    img_datas = [
+    img_datas: list = [
         vars.mlx.mlx_get_data_addr(vars.img_ptr_choice[k])
         for k in range(len(vars.choices))
     ]
@@ -62,7 +62,7 @@ def write_choices(vars: Vars, state: bool = False) -> None:
     for k in range(len(vars.choices)):
         if k not in [vars.choice - 1, vars.prev_choice - 1] and state:
             continue
-        back_color = 0x000000
+        back_color: int = 0x000000
         if k == vars.choice - 1:
             back_color = 0xFFFFFF
         draw_rectangle(
@@ -85,7 +85,7 @@ def write_choices(vars: Vars, state: bool = False) -> None:
     for k in range(len(vars.choices)):
         if k not in [vars.choice - 1, vars.prev_choice - 1] and state:
             continue
-        color = 0xFFFFFF
+        color: int = 0xFFFFFF
         if k == vars.choice - 1:
             color = 0x000000
         vars.mlx.mlx_string_put(

@@ -14,14 +14,14 @@ def main(filename: str) -> None:
     '''
     Open a window and draw the maze using minilibx
     '''
-    configs = get_configs(filename)
+    configs: dict = get_configs(filename)
     if configs is None:
         return
-    vars = Vars(configs["PERFECT"])
+    vars: Vars = Vars(configs["PERFECT"])
     vars.configs = configs
-    g = MazeGenerator(vars.configs)
-    vars.mlx = m.Mlx()
-    vars.mlx_ptr = vars.mlx.mlx_init()
+    g: MazeGenerator = MazeGenerator(vars.configs)
+    vars.mlx: m.Mlx = m.Mlx()
+    vars.mlx_ptr: int = vars.mlx.mlx_init()
 
     if not vars.mlx_ptr:
         print("mlx_init a échoué")
@@ -31,7 +31,7 @@ def main(filename: str) -> None:
     init_variables(vars, g, filename)
 
     # Init of the window
-    vars.win_ptr = vars.mlx.mlx_new_window(
+    vars.win_ptr: int = vars.mlx.mlx_new_window(
                 vars.mlx_ptr, vars.win_width, vars.win_height,
                 "!!! A-Maze-ing !!!"
             )

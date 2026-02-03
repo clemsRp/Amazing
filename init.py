@@ -12,17 +12,17 @@ class Vars:
         '''
         Init the class in order to stock all the variables
         '''
-        self.img_ptr = None
-        self.img_ptr_choice = None
+        self.img_ptr: int | None = None
+        self.img_ptr_choice: int | None = None
         if perfect:
-            self.choices = [
+            self.choices: list = [
                 "Re-generate a new maze",
                 "Show/Hide path from entry to exit",
                 "Rotate maze colors",
                 "Quit"
             ]
         else:
-            self.choices = [
+            self.choices: list = [
                 "Re-generate a new maze",
                 "Show/Hide path from entry to exit",
                 "Show/Hide alternative path",
@@ -36,13 +36,13 @@ def get_configs(filename: str) -> dict | None:
     Return the configs if they are valid, else None
     '''
     try:
-        configs = {}
+        configs: dict = {}
         with open(filename, 'r') as f:
 
             # Get the configs
-            content = f.read()
+            content: str = f.read()
             content = content.split("\n")
-            total = 0
+            total: int = 0
             for elem in content:
                 if elem == "":
                     continue
@@ -50,13 +50,15 @@ def get_configs(filename: str) -> dict | None:
                     res = elem.split('=')
                     if len(res) != 2:
                         raise Exception("Line format must be KEY=VALUE")
+                    key: str
+                    val: str
                     key, val = res
                     configs[key] = val
                     total += 1
             if total < 6:
                 raise Exception("Invalid number of parameters")
 
-            res = {}
+            res: dict = {}
 
             # Convert the string configs into correct types
             for (cle, val) in configs.items():
@@ -133,7 +135,7 @@ def get_color_sets() -> list:
     '''
     Return the color sets that will be used for the visualization
     '''
-    color_sets = [
+    color_sets: list = [
         {
             "walls": 0x70C1B3,
             "entry": 0xFFD166,
@@ -194,48 +196,48 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
     '''
     from utils import write_output
 
-    vars.maze = g.generate_maze()
+    vars.maze: list = g.generate_maze()
     if vars.maze is None:
         return
 
-    vars.g = g
+    vars.g: MazeGenerator = g
 
     # Get the path, first path and write the output in the filename file
-    vars.path = write_output(vars.configs, vars.maze)
-    vars.first_path = get_shortest_path(
+    vars.path: list = write_output(vars.configs, vars.maze)
+    vars.first_path: list = get_shortest_path(
                 vars.configs, vars.g.get_first_maze()
         )[1]
 
     # Set the window width/height
-    vars.win_width = 3840
-    vars.win_height = 1850
+    vars.win_width: int = 3840
+    vars.win_height: int = 1850
 
     # Set the cell size
-    vars.cell_width = (vars.win_width - 250) // vars.configs["WIDTH"]
+    vars.cell_width: int = (vars.win_width - 250) // vars.configs["WIDTH"]
     if vars.configs["HEIGHT"] >= vars.configs["WIDTH"]:
         vars.cell_width = (vars.win_height - 250) // vars.configs["HEIGHT"]
     vars.cell_width = min(vars.cell_width, 50)
 
     # Set the width of the walls of a cell
-    vars.border = int(vars.cell_width * 14 / 100)
+    vars.border: int = int(vars.cell_width * 14 / 100)
 
     # Set the line size for the menu
-    vars.line = 20
+    vars.line: int = 20
 
     # Maze img width
-    vars.img_width = 2 * vars.border
+    vars.img_width: int = 2 * vars.border
     vars.img_width += vars.cell_width * vars.configs["WIDTH"]
 
     # Maze height height
-    vars.img_height = 2 * vars.border
+    vars.img_height: int = 2 * vars.border
     vars.img_height += vars.cell_width * vars.configs["HEIGHT"]
 
     # Start of the maze img inside the window
-    vars.start_x = (vars.win_width - vars.img_width) // 2
-    vars.start_y = 0
+    vars.start_x: int = (vars.win_width - vars.img_width) // 2
+    vars.start_y: int = 0
 
     # Set the colors varaibles adding the gradient variables
-    vars.color_sets = get_color_sets()
+    vars.color_sets: list = get_color_sets()
     for color in vars.color_sets:
         color["path_color"] = generate_gradient(
             color["start_path"], color["end_path"], len(vars.path)
@@ -247,10 +249,10 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
             )
 
     # Chose a random combinaision of colors
-    vars.colors = random.choice(vars.color_sets)
+    vars.colors: dict = random.choice(vars.color_sets)
 
     # Set some other varaibles for the choice and the display of the paths
-    vars.choice = 0
-    vars.prev_choice = 0
-    vars.is_hidden = True
-    vars.is_hidden_2 = True
+    vars.choice: int = 0
+    vars.prev_choice: int = 0
+    vars.is_hidden: bool = True
+    vars.is_hidden_2: bool = True

@@ -4,16 +4,16 @@
 class Graph:
 
     def __init__(self):
-        self.graph = {}
-        self.not_visited = []
+        self.graph: dict = {}
+        self.not_visited: list = []
 
     def add_node(self, x: int, y: int, num: str) -> None:
         '''
         Add a node and it's neighbours to the graph
         '''
         self.not_visited.append((x, y))
-        temp_num = bin(int(num, 16))[2:]
-        bin_num = "0" * (4 - len(temp_num)) + temp_num
+        temp_num: str = bin(int(num, 16))[2:]
+        bin_num: str = "0" * (4 - len(temp_num)) + temp_num
 
         neighbours = []
         if bin_num[0] == "0":
@@ -44,7 +44,7 @@ def init_tab(nodes: list) -> dict:
     '''
     Return the starting tab for the dijkstra algorithme
     '''
-    res = {}
+    res: dict = {}
 
     for node in nodes:
         res[node] = {
@@ -64,7 +64,7 @@ def update_tab(
     # Update the distances
     for n in graph[current]:
         if n in not_visited:
-            new_dist = tab[current]["distance"] + 1
+            new_dist: int = tab[current]["distance"] + 1
             if new_dist < tab[n]["distance"]:
                 tab[n]["distance"] = new_dist
                 tab[n]["from"] = current
@@ -73,8 +73,8 @@ def update_tab(
         not_visited.remove(current)
 
     # Find the next node
-    new_current = None
-    mini_dist = float("inf")
+    new_current: tuple | None = None
+    mini_dist: int | float = float("inf")
     for node in not_visited:
         if tab[node]["distance"] < mini_dist:
             mini_dist = tab[node]["distance"]
@@ -87,8 +87,8 @@ def get_path(tab: dict, entry: tuple, exit: tuple) -> list:
     '''
     Return the node path
     '''
-    rev_path = []
-    current = exit
+    rev_path: list = []
+    current: tuple = exit
     while current != entry:
         rev_path.append(current)
         current = tab[current]["from"]
@@ -100,7 +100,7 @@ def convert_path(path: list) -> str:
     '''
     Convert the node path to a direction path
     '''
-    res = ""
+    res: str = ""
     for k in range(len(path) - 1):
         start, end = path[k], path[k + 1]
         if end[0] == start[0] + 1:
@@ -120,27 +120,27 @@ def get_shortest_path(configs: dict, maze: list) -> tuple:
     Return the shortest path to solve the graph
     '''
     # Init graph
-    g = Graph()
+    g: Graph = Graph()
     for y in range(len(maze)):
         for x in range(len(maze[y])):
             g.add_node(x, y, maze[y][x])
 
     # Init the variables
-    graph = g.get_graph()
-    not_visited = g.get_not_visited()
-    tab = init_tab(not_visited)
+    graph: dict = g.get_graph()
+    not_visited: list = g.get_not_visited()
+    tab: dict = init_tab(not_visited)
     tab[configs["ENTRY"]] = {
         "distance": 0,
         "from": configs["ENTRY"]
     }
 
     # Execute the dijkstra algorithm
-    current = configs["ENTRY"]
+    current: tuple = configs["ENTRY"]
     while configs["EXIT"] in not_visited:
         current = update_tab(graph, not_visited, tab, current)
 
     # Get the shortest path
-    path = get_path(tab, configs["ENTRY"], configs["EXIT"])
-    shortest = convert_path(path)
+    path: list = get_path(tab, configs["ENTRY"], configs["EXIT"])
+    shortest: str = convert_path(path)
 
     return (shortest, path)

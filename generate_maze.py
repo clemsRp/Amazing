@@ -2,7 +2,15 @@
 
 import random
 import copy
+
 from solve_maze import get_shortest_path
+
+from algo_dfs import algo_dfs
+from algo_prim import algo_prim
+from algo_kruskal import algo_kruskal
+
+from algo_utils import break_wall
+from make_perfect import get_shortcuts, add_extra_passages
 
 
 class MazeGenerator:
@@ -14,9 +22,42 @@ class MazeGenerator:
         '''
         Init of the maze varaibles
         '''
-        self.configs = configs
-        self.maze = []
-        self.first_maze = []
+        if "WIDTH" not in configs:
+            raise Exception("'WIDTH' key is missing")
+        if "HEIGHT" not in configs:
+            raise Exception("'HEIGHT' key is missing")
+        if "ENTRY" not in configs:
+            raise Exception("'ENTRY' key is missing")
+        if "EXIT" not in configs:
+            raise Exception("'EXIT' key is missing")
+        if "OUTPUT_FILE" not in configs:
+            raise Exception("'OUTPUT_FILE' key is missing")
+        if "PERFECT" not in configs:
+            raise Exception("'PERFECT' key is missing")
+
+        # Verify that the configs are valid
+        if configs["ENTRY"][0] < 0 or configs["ENTRY"][1] < 0:
+            raise Exception("Entry coordinates must be positives")
+        if configs["EXIT"][0] < 0 or configs["EXIT"][1] < 0:
+            raise Exception("Exit coordinates must be positives")
+        if configs["ENTRY"][0] >= configs["WIDTH"]:
+            raise Exception("Entry coordinates are not "
+                            "inside the maze limits")
+        if configs["EXIT"][0] >= configs["WIDTH"]:
+            raise Exception("Exit coordinates are not "
+                            "inside the maze limits")
+        if configs["ENTRY"][1] >= configs["HEIGHT"]:
+            raise Exception("Entry coordinates are not "
+                            "inside the maze limits")
+        if configs["EXIT"][1] >= configs["HEIGHT"]:
+            raise Exception("Exit coordinates are not "
+                            "inside the maze limits")
+        if configs["ENTRY"] == configs["EXIT"]:
+            raise Exception("Entry and exit must be different")
+
+        self.configs: dict = configs
+        self.maze: list = []
+        self.first_maze: list = []
 
     def get_first_maze(self) -> list:
         '''
@@ -25,245 +66,12 @@ class MazeGenerator:
         '''
         return self.first_maze
 
-    def get_order(self, coor: tuple) -> list:
-        '''
-        Return a random order to chose the nodes
-        '''
-        nodes = []
-        width, height = self.configs["WIDTH"], self.configs["HEIGHT"]
-        for add_x in [-1, 1]:
-            if coor[0] + add_x >= 0 and coor[0] + add_x < width:
-                nodes.append((coor[0] + add_x, coor[1]))
-
-        for add_y in [-1, 1]:
-            if coor[1] + add_y >= 0 and coor[1] + add_y < height:
-                nodes.append((coor[0], coor[1] + add_y))
-
-        random.shuffle(nodes)
-        return nodes
-
-    def break_wall(
-                self, maze: list, current: tuple, next: tuple
-            ) -> None:
-        '''
-        Break the common wall between 2 cells
-        '''
-        start_val = maze[current[1]][current[0]]
-        end_val = maze[next[1]][next[0]]
-
-        if current[0] == next[0]:
-            if current[1] + 1 == next[1]:
-                start_val = hex(int(start_val, 16) & ~4)[2:].upper()
-                end_val = hex(int(end_val, 16) & ~1)[2:].upper()
-            elif current[1] - 1 == next[1]:
-                start_val = hex(int(start_val, 16) & ~1)[2:].upper()
-                end_val = hex(int(end_val, 16) & ~4)[2:].upper()
-        elif current[1] == next[1]:
-            if current[0] + 1 == next[0]:
-                start_val = hex(int(start_val, 16) & ~2)[2:].upper()
-                end_val = hex(int(end_val, 16) & ~8)[2:].upper()
-            elif current[0] - 1 == next[0]:
-                start_val = hex(int(start_val, 16) & ~8)[2:].upper()
-                end_val = hex(int(end_val, 16) & ~2)[2:].upper()
-
-        maze[current[1]][current[0]] = start_val
-        maze[next[1]][next[0]] = end_val
-
-    def wall_exists(
-        self, maze: list, current: tuple, next_cell: tuple
-    ) -> bool:
-        '''
-        Check if a wall exists between current and next_cell
-        '''
-        val = int(maze[current[1]][current[0]], 16)
-
-        if current[0] == next_cell[0]:
-            if current[1] + 1 == next_cell[1]:
-                return (val & 4) != 0  # South wall
-            elif current[1] - 1 == next_cell[1]:
-                return (val & 1) != 0  # North wall
-        elif current[1] == next_cell[1]:
-            if current[0] + 1 == next_cell[0]:
-                return (val & 2) != 0  # East wall
-            elif current[0] - 1 == next_cell[0]:
-                return (val & 8) != 0  # West wall
-
-        return False
-
-    def add_extra_passages(self, maze: list) -> None:
-        '''
-        Add extra passages to create a non-perfect maze (with loops)
-        '''
-        width = self.configs["WIDTH"]
-        height = self.configs["HEIGHT"]
-
-        # Add extra walls (about 3% of total cells)
-        extra_walls = (width * height) * 0.03
-        if extra_walls < 1:
-            extra_walls = 1
-
-        added = 0
-
-        while added < extra_walls:
-
-            # Random cell
-            x = random.randint(0, width - 1)
-            y = random.randint(0, height - 1)
-            while (x, y) in self.list_pattern:
-                x = random.randint(0, width - 1)
-                y = random.randint(0, height - 1)
-            current = (x, y)
-
-            # Get valid neighbors
-            neighbors = []
-            for add_x in [-1, 1]:
-                nx = x + add_x
-                if 0 <= nx < width and (nx, y) not in self.list_pattern:
-                    neighbors.append((nx, y))
-            for add_y in [-1, 1]:
-                ny = y + add_y
-                if 0 <= ny < height and (x, ny) not in self.list_pattern:
-                    neighbors.append((x, ny))
-
-            if not neighbors:
-                continue
-
-            next_cell = random.choice(neighbors)
-
-            # Only remove if wall exists
-            if self.wall_exists(maze, current, next_cell):
-                self.break_wall(maze, current, next_cell)
-                added += 1
-
-    def algo_dfs(self, maze: list, not_visited: list, start: tuple) -> None:
-        '''
-        Bonus algorithme that generate the maze
-        '''
-        stack = [start]
-        not_visited = set(not_visited)
-
-        not_visited.remove(start)
-
-        while stack:
-            current = stack[-1]
-            neighbors = [
-                    n for n in self.get_order(current) if n in not_visited
-                ]
-
-            if neighbors:
-                next_cell = random.choice(neighbors)
-
-                self.break_wall(maze, current, next_cell)
-                stack.append(next_cell)
-                not_visited.remove(next_cell)
-            else:
-                stack.pop()
-
-    def algo_prim(self, maze: list, not_visited: list, start: tuple) -> None:
-        '''
-        Prim's Algorithm for maze generation.
-        '''
-        in_maze = {start}
-        not_visited_set = set(not_visited)
-        not_visited_set.discard(start)
-
-        # Frontier: walls/edges that could be opened
-        frontier: list = []
-
-        # Add initial frontiers from start cell
-        for neighbor in self.get_order(start):
-            if neighbor in not_visited_set:
-                frontier.append((start, neighbor))
-
-        while frontier and not_visited_set:
-            # Pick a random frontier edge
-            idx = random.randint(0, len(frontier) - 1)
-            current, next_cell = frontier.pop(idx)
-
-            # Skip if next_cell is already in maze
-            if next_cell not in not_visited_set:
-                continue
-
-            # Remove wall and add next_cell to maze
-            self.break_wall(maze, current, next_cell)
-            in_maze.add(next_cell)
-            not_visited_set.remove(next_cell)
-
-            # Add new frontier edges from next_cell
-            for neighbor in self.get_order(next_cell):
-                if neighbor in not_visited_set:
-                    frontier.append((next_cell, neighbor))
-
-    def algo_kruskal(
-        self, maze: list, not_visited: list, start: tuple
-    ) -> None:
-        '''
-        Kruskal's Algorithm for maze generation using Union-Find.
-        '''
-        cells = set(not_visited)
-
-        # Union-Find data structure
-        parent: dict = {cell: cell for cell in cells}
-        rank: dict = {cell: 0 for cell in cells}
-
-        def find(cell: tuple) -> tuple:
-            '''
-            Find root of the set containing cell (with path compression)
-            '''
-            if parent[cell] != cell:
-                parent[cell] = find(parent[cell])
-            return parent[cell]
-
-        def union(current: tuple, next_cell: tuple) -> bool:
-            '''
-            Union two sets. Returns True if they were in different sets.
-            '''
-            root1 = find(current)
-            root2 = find(next_cell)
-
-            if root1 == root2:
-                return False  # Already in same set
-
-            # Union by rank
-            if rank[root1] < rank[root2]:
-                parent[root1] = root2
-            elif rank[root1] > rank[root2]:
-                parent[root2] = root1
-            else:
-                parent[root2] = root1
-                rank[root1] += 1
-
-            return True
-
-        # Create list of all possible edges (walls between adjacent cells)
-        edges: list = []
-        width = self.configs["WIDTH"]
-        height = self.configs["HEIGHT"]
-
-        for x in range(width):
-            for y in range(height):
-                cell = (x, y)
-                if cell not in cells:
-                    continue
-                # Add edge to East neighbor
-                if x + 1 < width and (x + 1, y) in cells:
-                    edges.append((cell, (x + 1, y)))
-                # Add edge to South neighbor
-                if y + 1 < height and (x, y + 1) in cells:
-                    edges.append((cell, (x, y + 1)))
-
-        # Shuffle edges for randomness
-        random.shuffle(edges)
-
-        # Process edges
-        for current, next_cell in edges:
-            if union(current, next_cell):
-                self.break_wall(maze, current, next_cell)
-
     def set_pattern(self, width: int, height: int, not_visited: list) -> list:
         '''
         Remove the 42 pattern's nodes in order to draw the pattern
         '''
+        start_x: int
+        start_y: int
         start_x, start_y = (width - 7) // 2, (height - 5) // 2
         self.list_pattern = [
             (start_x, start_y),
@@ -291,44 +99,29 @@ class MazeGenerator:
 
         return self.list_pattern
 
-    def is_neighbour(self, cell1: tuple, cell2: tuple) -> bool:
+    def init_maze(self) -> None:
         '''
-        Return True if cell1 and cell2 are neighbours
+        Initialize the maze
         '''
-        possibilities = [
-            [0, 1], [1, 0], [0, -1], [-1, 0]
+        self.maze = [
+            ["F" for _ in range(self.configs["WIDTH"])]
+            for _ in range(self.configs["HEIGHT"])
         ]
-        for pos in possibilities:
-            if cell1[0] == cell2[0] + pos[0] and cell1[1] == cell2[1] + pos[1]:
-                return True
 
-        return False
+        # Init of the not_visited node list
+        self.not_visited: list = []
+        for x in range(self.configs["WIDTH"]):
+            for y in range(self.configs["HEIGHT"]):
+                self.not_visited.append((x, y))
 
-    def get_shortcuts(self, maze: list) -> list:
-        '''
-        Return a list of a duo of nodes that are in the path
-        but not consecutives in the path order
-        '''
-        path = get_shortest_path(self.configs, maze)[1]
-
-        i = 0
-        res = []
-
-        while i < len(path):
-            current = path[i]
-            for node in path:
-                cond1 = i >= 0 and node != path[i - 1]
-                cond2 = i < len(path) - 1 and node != path[i + 1]
-                conds = cond1 and cond2
-                if self.is_neighbour(current, node) and conds:
-                    res.append((current, node))
-            i += 1
-
-        res.sort(
-            key=lambda cells: abs(path.index(cells[0]) - path.index(cells[1])),
-            reverse=True
-        )
-        return res[:5]
+        # Set the 42 pattern if possible
+        if self.configs["WIDTH"] < 9 or self.configs["HEIGHT"] < 7:
+            print("Maze too small to include 42 pattern")
+        else:
+            self.set_pattern(
+                    self.configs["WIDTH"], self.configs["HEIGHT"],
+                    self.not_visited
+                )
 
     def generate_maze(self) -> list | None:
         '''
@@ -337,39 +130,23 @@ class MazeGenerator:
         if self.configs is None:
             return None
 
-        self.maze = [
-            ["F" for _ in range(self.configs["WIDTH"])]
-            for _ in range(self.configs["HEIGHT"])
-        ]
-
-        # Init of the not_visited node list
-        not_visited = []
-        for x in range(self.configs["WIDTH"]):
-            for y in range(self.configs["HEIGHT"]):
-                not_visited.append((x, y))
-
-        # Set the 42 pattern if possible
-        if self.configs["WIDTH"] < 9 or self.configs["HEIGHT"] < 7:
-            print("Maze too small to include 42 pattern")
-        else:
-            self.set_pattern(
-                    self.configs["WIDTH"], self.configs["HEIGHT"],
-                    not_visited
-                )
+        self.init_maze()
 
         # Set the seed if needed
         if "SEED" in self.configs and self.configs["SEED"] is not None:
             random.seed(self.configs['SEED'])
 
         # === Algorithm Dispatcher ===
-        algorithm = self.configs.get("ALGORITHM", "dfs").lower()
+        algorithm: str = self.configs.get("ALGORITHM", "dfs").lower()
 
         if algorithm == "prim":
-            self.algo_prim(self.maze, not_visited, (0, 0))
+            algo_prim(self.configs, self.maze, self.not_visited, (0, 0))
+
         elif algorithm == "kruskal":
-            self.algo_kruskal(self.maze, not_visited, (0, 0))
+            algo_kruskal(self.configs, self.maze, self.not_visited, (0, 0))
+
         else:
-            self.algo_dfs(self.maze, not_visited, (0, 0))
+            algo_dfs(self.configs, self.maze, self.not_visited, (0, 0))
 
         # Set the first maze as the maze configuration
         # before doing the perfect modifications
@@ -378,10 +155,12 @@ class MazeGenerator:
         # Does the perfect modification if needed
         if not self.configs["PERFECT"]:
             if algorithm == "dfs":
-                nodes = self.get_shortcuts(self.maze)
+                nodes: list = get_shortcuts(
+                        self.configs, self.maze, get_shortest_path
+                    )
                 for (cell1, cell2) in nodes:
-                    self.break_wall(self.maze, cell1, cell2)
+                    break_wall(self.maze, cell1, cell2)
             else:
-                self.add_extra_passages(self.maze)
+                add_extra_passages(self.configs, self.maze, self.list_pattern)
 
         return self.maze
