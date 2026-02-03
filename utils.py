@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 from init import Vars
-from solve_maze import get_shortest_path
+from mazegen import get_shortest_path
 from draw_functions import draw_rectangle
 
 

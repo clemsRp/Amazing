@@ -3,7 +3,7 @@
 import random
 from init import Vars
 from utils import write_output, write_choices
-from solve_maze import get_shortest_path
+from mazegen import get_shortest_path
 from draw_maze import draw_maze, draw_cell
 from gradient import generate_gradient
 

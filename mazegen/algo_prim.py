@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import random
-from algo_utils import break_wall, get_order
+from mazegen.algo_utils import break_wall, get_order
 
 
 def algo_prim(

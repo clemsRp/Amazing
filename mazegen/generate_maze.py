@@ -3,14 +3,14 @@
 import random
 import copy
 
-from solve_maze import get_shortest_path
+from mazegen.solve_maze import get_shortest_path
 
-from algo_dfs import algo_dfs
-from algo_prim import algo_prim
-from algo_kruskal import algo_kruskal
+from mazegen.algo_dfs import algo_dfs
+from mazegen.algo_prim import algo_prim
+from mazegen.algo_kruskal import algo_kruskal
 
-from algo_utils import break_wall
-from make_perfect import get_shortcuts, add_extra_passages
+from mazegen.algo_utils import break_wall
+from mazegen.make_perfect import get_shortcuts, add_extra_passages
 
 
 class MazeGenerator:

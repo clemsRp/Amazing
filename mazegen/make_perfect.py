@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import random
-from algo_utils import break_wall, wall_exists
+from mazegen.algo_utils import break_wall, wall_exists
 
 
 def is_neighbour(cell1: tuple, cell2: tuple) -> bool:

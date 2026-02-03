@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 import random
-from solve_maze import get_shortest_path
-from generate_maze import MazeGenerator
+from mazegen import get_shortest_path
+from mazegen import MazeGenerator
 from gradient import generate_gradient
 
 
@@ -209,8 +209,8 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
         )[1]
 
     # Set the window width/height
-    vars.win_width: int = 3840
-    vars.win_height: int = 1850
+    vars.win_width: int = 1840
+    vars.win_height: int = 900
 
     # Set the cell size
     vars.cell_width: int = (vars.win_width - 250) // vars.configs["WIDTH"]

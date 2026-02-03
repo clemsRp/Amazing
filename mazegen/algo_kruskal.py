@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import random
-from algo_utils import break_wall
+from mazegen.algo_utils import break_wall
 
 
 def algo_kruskal(

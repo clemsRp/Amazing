@@ -5,7 +5,7 @@ import mlx as m
 
 from init import Vars, get_configs, init_variables
 from utils import write_choices
-from generate_maze import MazeGenerator
+from mazegen import MazeGenerator
 from draw_maze import draw_maze
 from manage_window import manage_events
 

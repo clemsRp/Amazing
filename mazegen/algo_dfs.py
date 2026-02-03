@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import random
-from algo_utils import get_order, break_wall
+from mazegen.algo_utils import get_order, break_wall
 
 
 def algo_dfs(
