@@ -107,21 +107,23 @@ def manage_events(vars: Vars) -> None:
 
         # Detect the KEY_UP or KEY_LEFT event
         if keycode in [65362, 65361]:
+            vars.prev_choice = vars.choice
             if vars.choice == 0:
                 vars.choice = 1
             elif vars.choice == 1:
                 vars.choice = lim
             else:
                 vars.choice -= 1
-            write_choices(vars)
+            write_choices(vars, True)
 
         # Detect the KEY_DOWN or KEY_RIGHT event
         elif keycode in [65364, 65363]:
+            vars.prev_choice = vars.choice
             if vars.choice == lim:
                 vars.choice = 1
             else:
                 vars.choice += 1
-            write_choices(vars)
+            write_choices(vars, True)
 
         # Detect the ENTER event
         elif keycode == 65421 or keycode == 65293:

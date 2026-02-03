@@ -90,42 +90,40 @@ class MazeGenerator:
 
         return False
 
-    def add_extra_passages(self, maze: list, not_visited: list) -> None:
+    def add_extra_passages(self, maze: list) -> None:
         '''
         Add extra passages to create a non-perfect maze (with loops)
         '''
         width = self.configs["WIDTH"]
         height = self.configs["HEIGHT"]
 
-        # Add extra walls (about 5% of total cells)
-        extra_walls = (width * height) * 0.05
+        # Add extra walls (about 3% of total cells)
+        extra_walls = (width * height) * 0.03
         if extra_walls < 1:
             extra_walls = 1
 
-        attempts = 0
         added = 0
-        max_attempts = extra_walls * 10
 
-        while added < extra_walls and attempts < max_attempts:
-            attempts += 1
+        while added < extra_walls:
 
             # Random cell
             x = random.randint(0, width - 1)
             y = random.randint(0, height - 1)
+            while (x, y) in self.list_pattern:
+                x = random.randint(0, width - 1)
+                y = random.randint(0, height - 1)
             current = (x, y)
 
             # Get valid neighbors
             neighbors = []
             for add_x in [-1, 1]:
                 nx = x + add_x
-                if 0 <= nx < width:
+                if 0 <= nx < width and (nx, y) not in self.list_pattern:
                     neighbors.append((nx, y))
             for add_y in [-1, 1]:
                 ny = y + add_y
-                if 0 <= ny < height:
+                if 0 <= ny < height and (x, ny) not in self.list_pattern:
                     neighbors.append((x, ny))
-
-            neighbors = [n for n in neighbors if n in not_visited]
 
             if not neighbors:
                 continue
@@ -136,8 +134,6 @@ class MazeGenerator:
             if self.wall_exists(maze, current, next_cell):
                 self.break_wall(maze, current, next_cell)
                 added += 1
-
-        print(f"Added {added} extra passages for non-perfect maze")
 
     def algo_dfs(self, maze: list, not_visited: list, start: tuple) -> None:
         '''
@@ -269,7 +265,7 @@ class MazeGenerator:
         Remove the 42 pattern's nodes in order to draw the pattern
         '''
         start_x, start_y = (width - 7) // 2, (height - 5) // 2
-        list_pattern = [
+        self.list_pattern = [
             (start_x, start_y),
             (start_x, start_y + 1),
             (start_x, start_y + 2),
@@ -289,11 +285,11 @@ class MazeGenerator:
             (start_x + 5, start_y + 4),
             (start_x + 6, start_y + 4),
         ]
-        for elem in list_pattern:
+        for elem in self.list_pattern:
             if elem in not_visited:
                 not_visited.remove(elem)
 
-        return list_pattern
+        return self.list_pattern
 
     def is_neighbour(self, cell1: tuple, cell2: tuple) -> bool:
         '''
@@ -369,28 +365,23 @@ class MazeGenerator:
         algorithm = self.configs.get("ALGORITHM", "dfs").lower()
 
         if algorithm == "prim":
-            print("Using Prim's Algorithm")
             self.algo_prim(self.maze, not_visited, (0, 0))
         elif algorithm == "kruskal":
-            print("Using Kruskal's Algorithm")
             self.algo_kruskal(self.maze, not_visited, (0, 0))
         else:
-            print("Using DFS with Backtracking")
             self.algo_dfs(self.maze, not_visited, (0, 0))
 
         # Set the first maze as the maze configuration
         # before doing the perfect modifications
         self.first_maze = copy.deepcopy(self.maze)
 
-        # if not self.configs["PERFECT"]:
-        #     nodes = self.get_shortcuts(self.maze)
-        #     for (cell1, cell2) in nodes:
-        #         self.break_wall(self.maze, cell1, cell2)
-
         # Does the perfect modification if needed
         if not self.configs["PERFECT"]:
-            nodes = self.get_shortcuts(self.maze)
-            for (cell1, cell2) in nodes:
-                self.add_extra_passages(self.maze, not_visited)
+            if algorithm == "dfs":
+                nodes = self.get_shortcuts(self.maze)
+                for (cell1, cell2) in nodes:
+                    self.break_wall(self.maze, cell1, cell2)
+            else:
+                self.add_extra_passages(self.maze)
 
         return self.maze

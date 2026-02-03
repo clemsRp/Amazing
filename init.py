@@ -103,20 +103,20 @@ def get_configs(filename: str) -> dict | None:
                 raise Exception("'PERFECT' key is missing")
 
             # Verify that the configs are valid
-            if res["ENTRY"][0] < 0:
+            if res["ENTRY"][0] < 0 or res["ENTRY"][1] < 0:
                 raise Exception("Entry coordinates must be positives")
-            if res["EXIT"][0] < 0:
+            if res["EXIT"][0] < 0 or res["EXIT"][1] < 0:
                 raise Exception("Exit coordinates must be positives")
-            if res["ENTRY"][0] < 0 or res["ENTRY"][0] >= res["WIDTH"]:
+            if res["ENTRY"][0] >= res["WIDTH"]:
                 raise Exception("Entry coordinates are not "
                                 "inside the maze limits")
-            if res["EXIT"][0] < 0 or res["EXIT"][0] >= res["WIDTH"]:
+            if res["EXIT"][0] >= res["WIDTH"]:
                 raise Exception("Exit coordinates are not "
                                 "inside the maze limits")
-            if res["ENTRY"][1] < 0 or res["ENTRY"][1] >= res["HEIGHT"]:
+            if res["ENTRY"][1] >= res["HEIGHT"]:
                 raise Exception("Entry coordinates are not "
                                 "inside the maze limits")
-            if res["EXIT"][1] < 0 or res["EXIT"][1] >= res["HEIGHT"]:
+            if res["EXIT"][1] >= res["HEIGHT"]:
                 raise Exception("Exit coordinates are not "
                                 "inside the maze limits")
             if res["ENTRY"] == res["EXIT"]:
@@ -251,5 +251,6 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
 
     # Set some other varaibles for the choice and the display of the paths
     vars.choice = 0
+    vars.prev_choice = 0
     vars.is_hidden = True
     vars.is_hidden_2 = True

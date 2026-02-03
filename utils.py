@@ -30,7 +30,7 @@ def write_output(configs: dict, maze: list) -> list:
     return path
 
 
-def write_choices(vars: Vars) -> None:
+def write_choices(vars: Vars, state: bool = False) -> None:
     '''
     Write the menu
     '''
@@ -40,9 +40,12 @@ def write_choices(vars: Vars) -> None:
 
     # Init the img if needed
     if vars.img_ptr_choice is None:
-        vars.img_ptr_choice = vars.mlx.mlx_new_image(
-            vars.mlx_ptr, 350, vars.line * len(vars.choices)
-        )
+        vars.img_ptr_choice = [
+                vars.mlx.mlx_new_image(
+                    vars.mlx_ptr, 350, vars.line
+                ) for k in range(len(vars.choices))
+        ]
+
         vars.mlx.mlx_string_put(
             vars.mlx_ptr, vars.win_ptr,
             start_x + 87, start_y - int(1.3 * vars.line),
@@ -50,25 +53,28 @@ def write_choices(vars: Vars) -> None:
         )
 
     # Get the menu img variables
-    data, bpp, size_line, format = (
-        vars.mlx.mlx_get_data_addr(vars.img_ptr_choice)
-    )
+    img_datas = [
+        vars.mlx.mlx_get_data_addr(vars.img_ptr_choice[k])
+        for k in range(len(vars.choices))
+    ]
 
     # Color the background of each choice
     for k in range(len(vars.choices)):
+        if k not in [vars.choice - 1, vars.prev_choice - 1] and state:
+            continue
         back_color = 0x000000
         if k == vars.choice - 1:
             back_color = 0xFFFFFF
         draw_rectangle(
-            0, k * vars.line, 350, vars.line,
-            back_color, data, size_line
+            0, 0, 350, vars.line,
+            back_color, img_datas[k][0], img_datas[k][2]
         )
 
-    # Add the image to the window
-    vars.mlx.mlx_put_image_to_window(
-        vars.mlx_ptr, vars.win_ptr, vars.img_ptr_choice,
-        start_x, start_y
-    )
+        # Add the image to the window
+        vars.mlx.mlx_put_image_to_window(
+            vars.mlx_ptr, vars.win_ptr, vars.img_ptr_choice[k],
+            start_x, start_y + k * vars.line
+        )
 
     # Wait a LOT for the functions end
     vars.mlx.mlx_do_sync(vars.mlx_ptr)
@@ -77,6 +83,8 @@ def write_choices(vars: Vars) -> None:
 
     # Write all the choices on the menu
     for k in range(len(vars.choices)):
+        if k not in [vars.choice - 1, vars.prev_choice - 1] and state:
+            continue
         color = 0xFFFFFF
         if k == vars.choice - 1:
             color = 0x000000
