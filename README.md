@@ -2,272 +2,353 @@
 
 # A-Maze-ing
 
-## Description
+## Table of Contents
+1. [Description](#description)
+2. [Algorithms](#algorithms)
+3. [Bonus Features](#bonus-features)
+4. [Instructions](#instructions)
+    - [Prerequisites](#prerequisites)
+    - [Installation](#installation)
+    - [Usage](#usage)
+    - [Configuration File Format](#configuration-file-format)
+    - [Development & Debugging](#development--debugging)
+4. [Project Management](#project-management)
+    - [Team Roles](#team-roles)
+    - [Timeline](#timeline)
+    - [Retrospective](#retrospective)
+    - [Tools Used](#tools-used)
+5. [Code Reusability & Packaging (.whl)](#code-reusability--packaging-whl)
+    - [Configuration](#configuration)
+    - [Building & Installation](#building--installation)
+    - [Usage as a Library](#usage-as-a-library)
+6. [AI Usage](#ai-usage)
+7. [Resources](#resources)
 
-A-Maze-ing is a Python-based maze generator that creates configurable mazes with customizable parameters. The project generates both perfect mazes (with a single path between entrance and exit) and imperfect mazes, featuring visual representation and an exportable hexadecimal format.
+<br>
 
->The maze generator includes:
->- Configurable maze dimensions and parameters via text file
->- Random generation with reproducible seeds
->- Visual display with customizable colors
->- Interactive features (path display, color changes, regeneration)
->- A hidden "42" pattern drawn by closed cells
->- Exportable maze data in hexadecimal format
->- Reusable maze generation module packaged as a pip-installable library
+---
 
-## Instructions
+## <span style="color: #2E86C1;">Description</span>
+
+The **A-Maze-ing** project is a Python-based maze generator and solver. The goal of this project is to explore algorithmic complexity and procedural content generation by implementing maze generation algorithms such as Prim's, Kruskal's, or Recursive Backtracking.
+
+This tool allows users to:
+- Generate perfect and imperfect mazes using a configuration file.
+- Visualize the generation process and the resulting maze.
+- Solve the maze and display the shortest path.
+- Export the maze structure to a file.
+
+It serves as a playground for understanding graph theory concepts, spanning trees, and efficient pathfinding.
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#algorithms"><b>Next: Algorithms →</b></a>
+</div>
+
+---
+
+## <span style="color: #2E86C1;">Algorithms</span>
+
+This project implements three distinct maze generation algorithms, allowing for a variety of maze structures and generation visuals.
+
+| Algorithm | How it works | Why chosen |
+| :--- | :--- | :--- |
+| **Recursive Backtracking (DFS)** | Starts at a random cell and wanders as far as possible. Backtracks at dead ends. | The **gold standard** for perfect mazes. Classic, efficient, creates long winding corridors. A must-know base. |
+| **Prim's Algorithm** | Expands from a starting cell by picking random walls from a "frontier" set. | Simulates **human decision** at every step. Spreads evenly, creating an organic texture with short cul-de-sacs. |
+| **Kruskal's Algorithm** | Randomly removes walls connecting disjoint sets (Union-Find). | **Atypical & Non-linear**. Creates a unique visual spectacle as disconnected segments merge into one. |
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#bonus-features"><b>Next: Bonus Features →</b></a>
+</div>
+
+---
+
+## <span style="color: #2E86C1;">Bonus Features</span>
+
+We implemented **5 extra features** to push the project further:
+
+### <span style="color: #E67E22;">1. Multiple Generation Algorithms</span>
+We didn't settle for just one. The project features **three distinct algorithms**, allowing users to compare different maze textures and generation strategies:
+
+| Algorithm | Visual Style | Path Characteristic |
+| :--- | :--- | :--- |
+| **Recursive Backtracking** | "River-like", long winding corridors | Long paths, few dead ends. |
+| **Prim's** | "Organic", radiating bloom | Short cul-de-sacs, many branches. |
+| **Kruskal's** | "Chaotic", merging patterns | Unpredictable structure, often shorter paths. |
+
+### <span style="color: #E67E22;">2. Gradient Path Coloring</span>
+Instead of a flat color, the solution path is rendered with a **beautiful gradient** that shifts from the entry to the exit. This visual effect highlights the length and complexity of the path.
+
+<p align="center">
+  <img src="./assets/Gradient Path Coloring.png" alt="Gradient Path" width="400"/>
+</p>
+
+### <span style="color: #E67E22;">3. Interactive Menu with Cursor</span>
+We developed a custom **interactive graphical menu**. Users can navigate options using the arrow keys and select actions with `Enter`, offering a much smoother user experience than standard key bindings.
+
+<p align="center">
+  <img src="./assets/Interactive Menu with Cursor.png" alt="Interactive Menu" width="400"/>
+</p>
+
+### <span style="color: #E67E22;">4. Dynamic Path Animation</span>
+We implemented a **real-time animation** of the pathfinding process. Instead of instantly showing the solution, the user can watch the algorithm explore the maze and draw the path step-by-step, making the solving process visually engaging.
+
+<p align="center">
+  <img src="./assets/Dynamic Path Animation.gif" alt="Dynamic Path Animation" width="400"/>
+</p>
+
+### <span style="color: #E67E22;">5. Secondary Paths Visualization</span>
+We don't limit the view to just the shortest path. The application can also display **alternative routes** connecting the entry and exit. This provides a fuller picture of the maze's connectivity and shows that multiple solutions often exist.
+
+<p align="center">
+  <img src="./assets/Secondary-Paths-Visualization.gif" alt="Secondary Paths Visualization" width="400"/>
+</p>
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#instructions"><b>Next: Instructions →</b></a>
+</div>
+
+---
+
+## <span style="color: #2E86C1;">Instructions</span>
+
+### Prerequisites
+- **Python 3.10** or later.
+- A virtual environment (recommended).
 
 ### Installation
 
-1. Install dependencies:
+To set up the project environment and install dependencies:
+
 ```bash
 make install
 ```
 
-Or manually:
-```bash
-pip install -r requirements.txt
-```
+This command uses `pip` (or the configured package manager) to install the necessary requirements.
 
 ### Usage
 
-Run the maze generator with a configuration file:
+To generate a maze, run the main program with a configuration file:
+
 ```bash
+make run
+# or manually:
 python3 a_maze_ing.py config.txt
 ```
 
-Or use the Makefile:
-```bash
-make run
-```
-
-### Makefile Commands
-
-- `make install` - Install project dependencies
-- `make run` - Execute the main script
-- `make debug` - Run in debug mode with pdb
-- `make clean` - Remove temporary files and caches
-- `make lint` - Check code quality with flake8 and mypy
-- `make lint-strict` - Strict code quality checks
+The configuration file (e.g., `config.txt`) defines parameters such as width, height, entry/exit points, and the output filename.
 
 ### Configuration File Format
 
-The configuration file uses `KEY=VALUE` pairs, one per line. Lines starting with `#` are comments.
+The configuration file controls the maze generation parameters.
 
-**Mandatory keys:**
+#### Mandatory Keys
 
 | Key | Description | Example |
-|-----|-------------|---------|
+| :--- | :--- | :--- |
 | `WIDTH` | Maze width (number of cells) | `WIDTH=20` |
-| `HEIGHT` | Maze height (number of cells) | `HEIGHT=15` |
+| `HEIGHT` | Maze height | `HEIGHT=15` |
 | `ENTRY` | Entry coordinates (x,y) | `ENTRY=0,0` |
 | `EXIT` | Exit coordinates (x,y) | `EXIT=19,14` |
 | `OUTPUT_FILE` | Output filename | `OUTPUT_FILE=maze.txt` |
-| `PERFECT` | Generate perfect maze? | `PERFECT=True` |
+| `PERFECT` | Generates a perfect maze | `PERFECT=True` |
+| `ALGORITHM` | (Optional) Algorithm to use | `ALGORITHM=prim` |
+| `SEED` | (Optional) Random seed | `SEED=None` |
 
-**Optional keys:**
+#### Example
 
-| Key | Description | Example |
-|-----|-------------|---------|
-| `SEED` | Random seed for reproducibility | `SEED=42` |
-| `ALGORITHM` | Generation algorithm | `ALGORITHM=dfs` |
-
-**Example configuration file:**
-```
-# Maze configuration
-WIDTH=30
-HEIGHT=20
-ENTRY=0,0
-EXIT=29,19
+```ini
+WIDTH=27
+HEIGHT=59
+ENTRY=26,58
+EXIT=0,0
 OUTPUT_FILE=maze.txt
-PERFECT=True
-SEED=12345
+PERFECT=True/False
+ALGORITHM=dfs/prim/kruskal
+SEED=None/int fixed seed
 ```
 
-### Interactive Controls
+### Development & Debugging
 
-To chose what move the user want to do, we move the cursor using the arrows:
-- `←` and `↑` to go up
-- `→` and `↓` to go down
-- Press `ENTER` to validate your choice
+- **Debug Mode**: Run with Python's built-in debugger.
 
-## Maze Generation Algorithm
-
-### Algorithm Choice: Recursive Backtracking (DFS)
-
-This project uses the **Recursive Backtracking** algorithm, also known as Depth-First Search (DFS) maze generation.
-
-### Why This Algorithm?
-
-1. **Perfect maze guarantee** - Naturally creates mazes with exactly one path between any two points
-2. **Simplicity and reliability** - Straightforward implementation with predictable behavior
-3. **Good visual quality** - Creates long, winding corridors that are interesting to solve
-4. **Memory efficiency** - Uses a stack-based approach that scales well instead of using recursivity
-5. **Compatibility** - Easy to modify for non-perfect mazes by adding extra paths
-
-### How It Works
-
-1. Start at the first cell (0, 0), mark it as visited and current, and init stack with this cell
-2. While stack isn't empty:
-   - Add all the current cell unvisited neighbours in a random order in the stack
-   - Remove the wall between current cell and the cell at the top of the stack
-   - Note this cell as visited and as current cell
-
-## Output File Format
-
-The maze is encoded in hexadecimal format where each cell is represented by a single hex digit (0-F) encoding its walls:
-
-**Wall encoding (bitwise):**
-- Bit 0 (LSB): North wall
-- Bit 1: East wall
-- Bit 2: South wall
-- Bit 3: West wall
-
-A bit set to `1` means the wall is closed, `0` means open.
-
-**Examples:**
-- `3` (binary `0011`) = North and East walls closed
-- `A` (binary `1010`) = East and West walls closed
-- `F` (binary `1111`) = All walls closed
-
-**File structure:**
-```
-[Hexadecimal maze data, one row per line]
-
-[empty line]
-entry_x,entry_y
-exit_x,exit_y
-[solution path using N,E,S,W]
-```
-
-## Reusable Module
-
-### Installation
-
-The maze generator is packaged as a pip-installable module:
 ```bash
-pip install mazegen-1.0.0-py3-none-any.whl
+make debug
 ```
 
-### Usage Example
-```python
-from mazegen import MazeGenerator
+- **Linting**: Check code quality with `flake8` and types with `mypy`.
 
-# Create a maze generator
-generator = MazeGenerator(width=20, height=15, seed=42)
-
-# Generate a perfect maze
-maze = generator.generate(perfect=True)
-
-# Get the maze structure
-structure = maze.get_structure()  # Returns 2D array of cells
-
-# Get entry and exit
-entry = maze.get_entry()  # Returns (x, y)
-exit = maze.get_exit()    # Returns (x, y)
-
-# Get the solution path
-solution = maze.get_solution()  # Returns "NNEESSWW..." string
-
-# Export to hex format
-hex_data = maze.to_hex_format()
-```
-
-### Building the Package
-
-To rebuild the package from source:
 ```bash
-# Install build tools
-pip install build
-
-# Build the package
-python -m build
-
-# The .whl file will be in the dist/ directory
+make lint
+# For stricter checks:
+make lint-strict
 ```
 
-## Resources
+- **Clean**: Remove temporary files and caches (`__pycache__`, `.mypy_cache`).
 
-### Classic References
-- [Maze Generation Algorithms](https://en.wikipedia.org/wiki/Maze_generation_algorithm) - Wikipedia overview
-- [Jamis Buck's Maze Algorithms](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap) - Comprehensive guide to maze algorithms
-- [Think Labyrinth: Maze Algorithms](http://www.astrolog.org/labyrnth/algrithm.htm) - Detailed algorithm explanations
-- [Python MLX Documentation](https://harm-smits.github.io/42docs/libs/minilibx) - MiniLibX library reference
+```bash
+make clean
+```
 
-### AI Usage
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#project-management"><b>Next: Project Management →</b></a>
+</div>
 
-AI tools were used in this project for the following purposes:
+---
 
-**Tasks where AI was used:**
-- Code structure suggestions and best practices
-- Debugging assistance for complex algorithmic issues
-- Documentation writing and README formatting
-- Type hints and code annotations
-- Makefile creation and build configuration
+## <span style="color: #2E86C1;">Project Management</span>
 
-**Parts of the project where AI assisted:**
-- Initial project structure and module organization
-- Configuration file parsing logic
-- Hexadecimal encoding/decoding functions
-- Color palette generation
-- Build and packaging setup
+### Team Roles
 
-**Parts created independently:**
-- Core maze generation algorithm implementation
-- Visual rendering logic
-- User interaction handling
-- "42" pattern detection and placement
-- Path-finding algorithm
+| Member | Roles & Responsibilities |
+| :--- | :--- |
+| **Crappo** | Parsing, DFS Algorithm, MLX (Visualization), Packaging (.whl) |
+| **zqian** | Prim's Algorithm, Kruskal's Algorithm, Perfect Maze Logic, Packaging (.whl) |
 
-## Team and Project Management
+### Timeline
 
-### Team Members and Roles
-
-- **[Login1]** - Lead Developer
-  - Maze generation algorithm implementation
-  - Core data structures
-  - File I/O and configuration parsing
-
-### Planning
-
-**Initial Planning:**
-- Week 1: Configuration parsing and data structures
-- Week 2: Maze generation algorithm
-- Week 3: Visual representation and user interactions
-- Week 4: Packaging, documentation, and testing
-
-**Actual Evolution:**
-- Week 1-2: Algorithm implementation took longer than expected, required multiple iterations
-- Week 3: Visual representation and color system
-- Week 4: Bug fixes, "42" pattern, packaging, and documentation
+| Dates | Phase | Details |
+| :--- | :--- | :--- |
+| **Jan 26 - Feb 01** | **Research & Init** | Task distribution. Crappo (trained) started fast. zqian (learning) built initial codes. |
+| **Feb 02 - Feb 03** | **Assembly** | Assembling codes, fixing errors, implementing missing logic. |
+| **Feb 03 - Feb 04** | **Finalization** | Global testing, creating wheel package, finalizing documentation. |
 
 ### Retrospective
 
-**What Worked Well:**
-- Modular code structure made testing and debugging easier
-- Early focus on the core algorithm paid off
-- Makefile automation saved significant time
-- Reusable module design from the start
+| Category | Details |
+| :--- | :--- |
+| **Worked Well** | High availability for fluid communication. <br> Technical gap fostered strong peer-to-peer learning. |
+| **To Improve** | Git usage for better collaboration integration. |
 
-**What Could Be Improved:**
-- Better time estimation for algorithm complexity
-- More comprehensive testing earlier in development
-- Earlier integration of visual display
-- More frequent git commits for better version control
+### Tools Used
 
-**Tools Used:**
-- **Git** - Version control
-- **Visual Studio Code** - Primary IDE
-- **Python venv** - Virtual environment management
-- **flake8 & mypy** - Code quality and type checking
-- **pdb** - Debugging
-- **build** - Package building
+| Tool | Purpose |
+| :--- | :--- |
+| **GitHub** | Version Control |
+| **VSCode** | IDE |
 
-## Advanced Features
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#code-reusability--packaging-whl"><b>Next: Code Reusability & Packaging (.whl) →</b></a>
+</div>
 
-[If you implement bonuses, describe them here]
+---
 
-- Multiple maze generation algorithms (DFS, Prim's, Kruskal's)
-- Animated maze generation visualization
-- Custom color schemes with gradient support
-- [etc.]
+## <span style="color: #2E86C1;">Code Reusability & Packaging (.whl)</span>
+
+The maze generation logic is encapsulated in a standalone module named `mazegen`.
+
+### Configuration
+
+| File | Purpose |
+| :--- | :--- |
+| **`pyproject.toml`** | Defines build system (`setuptools`, `wheel`) and metadata. |
+| **`__init__.py`** | Exposes `MazeGenerator` and `get_shortest_path` for clean API. |
+
+### Building & Installation
+
+To create and install the package:
+
+```bash
+# 1. Build
+pip install build
+python3 -m build
+
+# 2. Install
+pip install dist/mazegen-1.0.0-py3-none-any.whl
+```
+
+### Usage as a Library
+
+```python
+from mazegen import MazeGenerator
+
+# 1. Define configuration
+config = {
+    "WIDTH": 20, "HEIGHT": 15,
+    "ENTRY": (0, 0), "EXIT": (19, 14),
+    "PERFECT": True, "ALGORITHM": "dfs",
+    "SEED": 42
+}
+
+# 2. Instantiate and generate
+generator = MazeGenerator(config)
+maze = generator.generate_maze()
+```
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#ai-usage"><b>Next: AI Usage →</b></a>
+</div>
+
+---
+
+## <span style="color: #2E86C1;">AI Usage</span>
+
+Artificial Intelligence was used as a supportive tool for:
+
+| Usage Type | Details |
+| :--- | :--- |
+| **Concept Clarification** | Explaining Python concepts that were not yet fully mastered. |
+| **Algorithm Assistance** | Conceptual help to understand intricate maze generation algorithms. |
+| **Architecture** | Designing project structure and separation of responsibilities. |
+| **Reflection** | Acting as a sounding board to refine ideas and approaches. |
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#resources"><b>Next: Resources →</b></a>
+</div>
+
+---
+
+## <span style="color: #2E86C1;">Resources</span>
+
+- **Maze Generation Algorithms**:
+  - [Maze Generation (Wikipedia)](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
+  - [Jamis Buck's Maze Algorithms](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap)
+
+- **Python Tools**:
+  - [PEP 8 -- Style Guide](https://peps.python.org/pep-0008/)
+  - [mypy Documentation](https://mypy.readthedocs.io/en/stable/)
+  - [Flake8 Documentation](https://flake8.pycqa.org/en/latest/)
+
+- **Python Packaging**:
+  - [Packaging Projects Tutorial](https://packaging.python.org/en/latest/tutorials/packaging-projects/)
+  - [Managing Dependencies](https://packaging.python.org/en/latest/tutorials/managing-dependencies/)
+  - [venv (Virtual Environments)](https://docs.python.org/3/library/venv.html)
+  - [Installing Packages](https://packaging.python.org/en/latest/tutorials/installing-packages/)
+  - [Python Packaging User Guide](https://packaging.python.org/en/latest/)
+
+- **AI & Learning**:
+  - [Prompt Engineering Guide](https://www.promptingguide.ai/)
+
+- **Video Resources**:
+  - [Maze Geration Prim's Algorithm](https://www.youtube.com/shorts/ut6Udughja4)
+  - [Maze Geration Kruskal's Algorithm](https://www.youtube.com/shorts/izgJfxOoKEw)
+  - [Maze Prim's Algorithm](https://www.youtube.com/shorts/GHQ4fjPCVLI)
+  - [Maze Generation Demo](https://www.youtube.com/watch?v=d5yzKkG1n1U)
+  - [Maze Kruskal's Algorithm](https://www.youtube.com/shorts/JRz1mibKivw)
+  - [Maze solving Algorithm w/Kruskal Maze](https://www.youtube.com/shorts/_rxBIlhDZPs)
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+</div>
+

@@ -209,8 +209,8 @@ def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
         )[1]
 
     # Set the window width/height
-    vars.win_width: int = 1840
-    vars.win_height: int = 900
+    vars.win_width: int = 3840
+    vars.win_height: int = 1850
 
     # Set the cell size
     vars.cell_width: int = (vars.win_width - 250) // vars.configs["WIDTH"]
