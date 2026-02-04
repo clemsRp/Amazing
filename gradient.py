@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
-def hex_to_rgb(color: int) -> tuple:
+from typing import Tuple, List
+
+
+def hex_to_rgb(color: int) -> Tuple[int, int, int]:
     '''
     Return the hexa value converted in RGB
     '''
@@ -17,7 +20,9 @@ def rgb_to_hex(r: int, g: int, b: int) -> int:
     return (r << 16) | (g << 8) | b
 
 
-def generate_gradient(start_color: int, end_color: int, steps: int) -> list:
+def generate_gradient(
+            start_color: int, end_color: int, steps: int
+        ) -> List[int]:
     '''
     Return the consecutives colors for the path to make a gradient
     '''
@@ -32,7 +37,7 @@ def generate_gradient(start_color: int, end_color: int, steps: int) -> list:
     start_r, start_g, start_b = hex_to_rgb(start_color)
     end_r, end_g, end_b = hex_to_rgb(end_color)
 
-    gradient: list = []
+    gradient: List[int] = []
 
     for i in range(steps):
         t: float = i / (steps - 1)  # valeur entre 0 et 1

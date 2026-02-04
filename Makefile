@@ -14,7 +14,7 @@ debug:
 
 lint:
 	flake8 . --exclude=mlx
-	mypy . --exclude-dir 'mlx' \
+	mypy . \
 		--warn-return-any \
 		--warn-unused-ignores \
 		--ignore-missing-imports \
@@ -23,7 +23,7 @@ lint:
 
 lint-strict:
 	flake8 . --exclude=mlx
-	mypy . --strict --exclude-dir 'mlx'
+	mypy . --strict
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +

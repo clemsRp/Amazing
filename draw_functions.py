@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 
+from typing import List
+
+
 def put_pixel(
-            data: list, x: int, y: int, color: int, size_line: int
+            data: List[int], x: int, y: int, color: int, size_line: int
         ) -> None:
     '''
     Change the color of a pixel in an image at (x, y)
@@ -16,7 +19,7 @@ def put_pixel(
 
 def draw_rectangle(
             x: int, y: int, width: int, height: int,
-            color: int, data: list, size_line: int
+            color: int, data: List[int], size_line: int
         ) -> None:
     '''
     Draw a rectangle in an image

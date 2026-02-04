@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import random
+from typing import List, Tuple, Dict
 from init import Vars
 from utils import write_output, write_choices
 from mazegen import get_shortest_path
@@ -56,7 +57,7 @@ def execute_choice(vars: Vars, choice: int) -> None:
     # else do nothing
     elif choice == 3 and lim == 5:
 
-        path: list = vars.first_path[1:-1]
+        path: List[Tuple[int, int]] = vars.first_path[1:-1]
         for k in range(len(path)):
             x, y = path[k]
             if (x, y) in vars.path and not vars.is_hidden:
@@ -77,7 +78,7 @@ def execute_choice(vars: Vars, choice: int) -> None:
 
     # Rotate all the maze colors
     elif choice == lim - 1:
-        prev: dict = vars.colors
+        prev: Dict[str, int] = vars.colors
         while prev == vars.colors:
             vars.colors = random.choice(vars.color_sets)
         draw_maze(vars)

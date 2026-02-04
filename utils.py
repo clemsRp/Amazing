@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 
+from typing import Dict, Any, List, Tuple
 from init import Vars
 from mazegen import get_shortest_path
 from draw_functions import draw_rectangle
 
 
-def write_output(configs: dict, maze: list) -> list:
+def write_output(
+            configs: Dict[str, Any], maze: List[List[str]]
+        ) -> List[List[str]]:
     '''
     Write the maze in the 'output_file' file
     '''
     # Get the shortest path and the brut path
     shortest_path: str
-    path: list
+    path: List[Tuple[int, int]]
     shortest_path, path = get_shortest_path(configs, maze)
 
     with open(configs["OUTPUT_FILE"], 'w') as f:
@@ -55,7 +58,7 @@ def write_choices(vars: Vars, state: bool = False) -> None:
         )
 
     # Get the menu img variables
-    img_datas: list = [
+    img_datas: List[List[int]] = [
         vars.mlx.mlx_get_data_addr(vars.img_ptr_choice[k])
         for k in range(len(vars.choices))
     ]

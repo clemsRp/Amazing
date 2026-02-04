@@ -2,6 +2,7 @@
 
 import sys
 
+from typing import Dict, Any
 from init import Vars, get_configs
 from utils import write_choices
 from mazegen import MazeGenerator
@@ -13,7 +14,7 @@ def main(filename: str) -> None:
     '''
     Open a window and draw the maze using minilibx
     '''
-    configs: dict = get_configs(filename)
+    configs: Dict[str, Any] = get_configs(filename)
     if "res" in configs and configs["res"] is None:
         return
     g: MazeGenerator = MazeGenerator(configs)
