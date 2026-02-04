@@ -83,6 +83,8 @@ make install
 ```
 
 This command uses `unzip` (or the configured package manager) to install the necessary requirements.
+- mazegen-1.0.0-py3-none-any.whl
+- mlx-2.2-py3-ubuntu-any.whl
 
 ### Usage
 
@@ -174,6 +176,9 @@ make clean
 | **Feb 02 - Feb 03** | **Assembly** | Assembling codes, fixing errors, implementing missing logic. |
 | **Feb 03 - Feb 04** | **Finalization** | Global testing, creating wheel package, finalizing documentation. |
 
+<p align="center">
+  <img src="./assets/projet management.png" alt="Gradient Path" width="700"/>
+</p>
 ### Retrospective
 
 | Category | Details |
@@ -201,7 +206,7 @@ make clean
 
 We implemented **5 extra features** to push the project further:
 
-### <span style="color: #E67E22;">1. Multiple Generation Algorithms</span>
+### <span style="color: #70f1eaff;">1. Multiple Generation Algorithms</span>
 We didn't settle for just one. The project features **three distinct algorithms**, allowing users to compare different maze textures and generation strategies:
 
 | Algorithm | Visual Style | Path Characteristic |
@@ -210,28 +215,28 @@ We didn't settle for just one. The project features **three distinct algorithms*
 | **Prim's** | "Organic", radiating bloom | Short cul-de-sacs, many branches. |
 | **Kruskal's** | "Chaotic", merging patterns | Unpredictable structure, often shorter paths. |
 
-### <span style="color: #E67E22;">2. Gradient Path Coloring</span>
+### <span style="color: #70f1eaff;">2. Gradient Path Coloring</span>
 Instead of a flat color, the solution path is rendered with a **beautiful gradient** that shifts from the entry to the exit. This visual effect highlights the length and complexity of the path.
 
 <p align="center">
   <img src="./assets/Gradient Path Coloring.png" alt="Gradient Path" width="400"/>
 </p>
 
-### <span style="color: #E67E22;">3. Interactive Menu with Cursor</span>
+### <span style="color: #70f1eaff;">3. Interactive Menu with Cursor</span>
 We developed a custom **interactive graphical menu**. Users can navigate options using the arrow keys and select actions with `Enter`, offering a much smoother user experience than standard key bindings.
 
 <p align="center">
   <img src="./assets/Interactive Menu with Cursor.png" alt="Interactive Menu" width="400"/>
 </p>
 
-### <span style="color: #E67E22;">4. Dynamic Path Animation</span>
+### <span style="color: #70f1eaff;">4. Dynamic Path Animation</span>
 We implemented a **real-time animation** of the pathfinding process. Instead of instantly showing the solution, the user can watch the algorithm explore the maze and draw the path step-by-step, making the solving process visually engaging.
 
 <p align="center">
   <img src="./assets/Dynamic Path Animation.gif" alt="Dynamic Path Animation" width="400"/>
 </p>
 
-### <span style="color: #E67E22;">5. Secondary Paths Visualization</span>
+### <span style="color: #70f1eaff;">5. Secondary Paths Visualization</span>
 We don't limit the view to just the shortest path. The application can also display **alternative routes** connecting the entry and exit. This provides a fuller picture of the maze's connectivity and shows that multiple solutions often exist.
 
 <p align="center">
@@ -289,6 +294,25 @@ generator = MazeGenerator(config)
 maze = generator.generate_maze()
 ```
 
+### Accessing Structure & Solution
+```python
+# configs = dict OR get_configs(filename)
+
+# Init Generator
+generator = MazeGenerator(configs)
+
+# Get maze
+maze = generator.generate_maze()
+
+# Get shortest path and path
+shortest_path, path = get_shortest_path(configs, maze)
+
+print(shortest_path)
+# Output: SEWNEEN...
+
+print(path)
+# Output:[(0, 0), (1, 0), ...]
+```
 <br>
 <div align="right">
   <a href="#table-of-contents"><b>↑ Top</b></a>
