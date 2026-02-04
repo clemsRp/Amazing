@@ -35,7 +35,7 @@ def generate_gradient(start_color: int, end_color: int, steps: int) -> list:
     gradient: list = []
 
     for i in range(steps):
-        t: int = i / (steps - 1)  # valeur entre 0 et 1
+        t: float = i / (steps - 1)  # valeur entre 0 et 1
 
         r: int = int(start_r + (end_r - start_r) * t)
         g: int = int(start_g + (end_g - start_g) * t)

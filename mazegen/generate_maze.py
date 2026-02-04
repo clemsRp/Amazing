@@ -123,7 +123,7 @@ class MazeGenerator:
                     self.not_visited
                 )
 
-    def generate_maze(self) -> list | None:
+    def generate_maze(self) -> list:
         '''
         Return the generated maze
         '''

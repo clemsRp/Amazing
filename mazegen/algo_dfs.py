@@ -12,20 +12,20 @@ def algo_dfs(
     Bonus algorithme that generate the maze
     '''
     stack: list = [start]
-    not_visited: set = set(not_visited)
-    not_visited.remove(start)
+    not_visited_2: set = set(not_visited)
+    not_visited_2.remove(start)
 
     while stack:
         current: tuple = stack[-1]
         neighbors: list = [
-                n for n in get_order(configs, current) if n in not_visited
+                n for n in get_order(configs, current) if n in not_visited_2
             ]
 
         if neighbors:
             next_cell: tuple = random.choice(neighbors)
             break_wall(maze, current, next_cell)
             stack.append(next_cell)
-            not_visited.remove(next_cell)
+            not_visited_2.remove(next_cell)
 
         else:
             stack.pop()

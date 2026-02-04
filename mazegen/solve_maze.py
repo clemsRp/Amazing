@@ -56,8 +56,8 @@ def init_tab(nodes: list) -> dict:
 
 
 def update_tab(
-            graph: dict, not_visited: list, tab: dict, current: tuple
-        ) -> tuple:
+            graph: dict, not_visited: list, tab: dict, current: tuple | None
+        ) -> tuple | None:
     '''
     Update the tab and return the new current node
     '''
@@ -135,7 +135,7 @@ def get_shortest_path(configs: dict, maze: list) -> tuple:
     }
 
     # Execute the dijkstra algorithm
-    current: tuple = configs["ENTRY"]
+    current: tuple | None = configs["ENTRY"]
     while configs["EXIT"] in not_visited:
         current = update_tab(graph, not_visited, tab, current)
 

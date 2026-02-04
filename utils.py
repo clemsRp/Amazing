@@ -40,7 +40,7 @@ def write_choices(vars: Vars, state: bool = False) -> None:
 
     # Init the img if needed
     if vars.img_ptr_choice is None:
-        vars.img_ptr_choice: list = [
+        vars.img_ptr_choice = [
                 vars.mlx.mlx_new_image(
                     vars.mlx_ptr, 350, vars.line
                 ) for k in range(len(vars.choices))
