@@ -18,7 +18,7 @@ class Vars:
         from utils import write_output
 
         self.img_ptr: list
-        self.img_ptr_choice: list
+        self.img_ptr_choice: list | None = None
         if configs["PERFECT"]:
             self.choices: list = [
                 "Re-generate a new maze",
@@ -269,74 +269,3 @@ def get_color_sets() -> list:
         }
     ]
     return color_sets
-<<<<<<< HEAD
-
-
-def init_variables(vars: Vars, g: MazeGenerator, filename: str) -> None:
-    '''
-    Init the vars class with all the variables
-    '''
-    from utils import write_output
-
-    vars.maze: list = g.generate_maze()
-    if vars.maze is None:
-        return
-
-    vars.g: MazeGenerator = g
-
-    # Get the path, first path and write the output in the filename file
-    vars.path: list = write_output(vars.configs, vars.maze)
-    vars.first_path: list = get_shortest_path(
-                vars.configs, vars.g.get_first_maze()
-        )[1]
-
-    # Set the window width/height
-    vars.win_width: int = 3840
-    vars.win_height: int = 1850
-
-    # Set the cell size
-    vars.cell_width: int = (vars.win_width - 250) // vars.configs["WIDTH"]
-    if vars.configs["HEIGHT"] >= vars.configs["WIDTH"]:
-        vars.cell_width = (vars.win_height - 250) // vars.configs["HEIGHT"]
-    vars.cell_width = min(vars.cell_width, 50)
-
-    # Set the width of the walls of a cell
-    vars.border: int = int(vars.cell_width * 14 / 100)
-
-    # Set the line size for the menu
-    vars.line: int = 20
-
-    # Maze img width
-    vars.img_width: int = 2 * vars.border
-    vars.img_width += vars.cell_width * vars.configs["WIDTH"]
-
-    # Maze height height
-    vars.img_height: int = 2 * vars.border
-    vars.img_height += vars.cell_width * vars.configs["HEIGHT"]
-
-    # Start of the maze img inside the window
-    vars.start_x: int = (vars.win_width - vars.img_width) // 2
-    vars.start_y: int = 0
-
-    # Set the colors varaibles adding the gradient variables
-    vars.color_sets: list = get_color_sets()
-    for color in vars.color_sets:
-        color["path_color"] = generate_gradient(
-            color["start_path"], color["end_path"], len(vars.path)
-        )
-        color["first_path_color"] = generate_gradient(
-                color["start_first_path"],
-                color["end_first_path"],
-                len(vars.first_path)
-            )
-
-    # Chose a random combinaision of colors
-    vars.colors: dict = random.choice(vars.color_sets)
-
-    # Set some other varaibles for the choice and the display of the paths
-    vars.choice: int = 0
-    vars.prev_choice: int = 0
-    vars.is_hidden: bool = True
-    vars.is_hidden_2: bool = True
-=======
->>>>>>> 44b979429b927c4dd274e597a3d98594b9db974a
