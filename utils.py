@@ -10,6 +10,8 @@ def write_output(configs: dict, maze: list) -> list:
     Write the maze in the 'output_file' file
     '''
     # Get the shortest path and the brut path
+    shortest_path: str
+    path: list
     shortest_path, path = get_shortest_path(configs, maze)
 
     with open(configs["OUTPUT_FILE"], 'w') as f:

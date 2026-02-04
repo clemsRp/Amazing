@@ -128,6 +128,7 @@ def get_configs(filename: str) -> dict:
                 if elem == "":
                     continue
                 if elem[0] != "#":
+                    elem = elem.strip()
                     res = elem.split('=')
                     if len(res) != 2:
                         raise Exception("Line format must be KEY=VALUE")
