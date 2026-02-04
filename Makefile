@@ -3,17 +3,18 @@ EXEC = python3
 DEBUGER = pdb
 
 install:
-	$(EXEC) -m pip install -r requirements.txt
+	unzip dist/mazegen-1.0.0-py3-none-any.whl
+	unzip mlx-2.2-py3-ubuntu-any.whl
 
 run:
 	$(EXEC) $(NAME) config.txt
 
 debug:
-	$(EXEC) -m $$(DEBUGER) (NAME) config.txt
+	$(EXEC) -m $(DEBUGER) $(NAME) config.txt
 
 lint:
-	flake8 .
-	mypy . \
+	flake8 . --exclude=mlx
+	mypy . --exclude '^(mlx)/' \
 		--warn-return-any \
 		--warn-unused-ignores \
 		--ignore-missing-imports \

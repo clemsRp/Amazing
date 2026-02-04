@@ -94,7 +94,7 @@ def manage_events(vars: Vars) -> None:
     Manage the multiple user interactions
     '''
 
-    def on_key(keycode, param) -> None:
+    def on_key(keycode: int, param: Vars) -> None:
         '''
         Detect the pressed keys
         '''
@@ -133,5 +133,5 @@ def manage_events(vars: Vars) -> None:
         2,
         1 << 0,
         on_key,
-        (vars)
+        vars
     )
