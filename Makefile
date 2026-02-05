@@ -2,16 +2,16 @@ NAME = a_maze_ing.py
 EXEC = python3
 DEBUGER = pdb
 
-build:
-	$(EXEC) -m build
+wheel:
+	$(EXEC) -m build --outdir .
 
 install:
-	unzip mlx-2.2-py3-ubuntu-any.whl; \
-	pip install dist/mazegen-1.0.0-py3-none-any.whl
+	pip install mlx-2.2-py3-none-any.whl; \
+	pip install mazegen-1.0.0-py3-none-any.whl
 
 uninstall:
-	rm -rf mlx mlx-2.2.dist-info
-	pip uninstall dist/mazegen-1.0.0-py3-none-any.whl
+	pip uninstall mlx-2.2-py3-none-any.whl; \
+	pip uninstall mazegen-1.0.0-py3-none-any.whl
 
 run:
 	$(EXEC) $(NAME) config.txt
@@ -34,4 +34,4 @@ clean:
 	rm -rf .pytest_cache
 	rm -rf *.pyc
 
-.PHONY: install uninstall run debug lint clean
+.PHONY: wheel install uninstall run debug lint clean
