@@ -280,24 +280,16 @@ pip install dist/mazegen-1.0.0-py3-none-any.whl
 ### Usage as a Library
 
 ```python
-from mazegen import MazeGenerator
+from mazegen import MazeGenerator, get_shortest_path
 
-# 1. Define configuration
-config = {
+# Define configuration
+configs = {
     "WIDTH": 20, "HEIGHT": 15,
     "ENTRY": (0, 0), "EXIT": (19, 14),
     "PERFECT": True, "ALGORITHM": "dfs",
+    "OUTPUT_FILE": "maze_test.txt",
     "SEED": 42
 }
-
-# 2. Instantiate and generate
-generator = MazeGenerator(config)
-maze = generator.generate_maze()
-```
-
-### Accessing Structure & Solution
-```python
-# configs = dict OR get_configs(filename)
 
 # Init Generator
 generator = MazeGenerator(configs)

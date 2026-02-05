@@ -4,7 +4,7 @@ DEBUGER = pdb
 
 install:
 	unzip mlx-2.2-py3-ubuntu-any.whl; \
-	unzip dist/mazegen-1.0.0-py3-none-any.whl
+	pip install dist/mazegen-1.0.0-py3-none-any.whl
 
 uninstall:
 	rm -rf mlx mlx-2.2.dist-info
