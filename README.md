@@ -141,8 +141,6 @@ make debug
 
 ```bash
 make lint
-# For stricter checks:
-make lint-strict
 ```
 
 - **Clean**: Remove temporary files and caches (`__pycache__`, `.mypy_cache`).

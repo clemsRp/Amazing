@@ -2,6 +2,9 @@ NAME = a_maze_ing.py
 EXEC = python3
 DEBUGER = pdb
 
+build:
+	$(EXEC) -m build
+
 install:
 	unzip mlx-2.2-py3-ubuntu-any.whl; \
 	pip install dist/mazegen-1.0.0-py3-none-any.whl
