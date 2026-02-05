@@ -5,8 +5,7 @@
 ## Table of Contents
 1. [Description](#description)
 2. [Algorithms](#algorithms)
-3. [Bonus Features](#bonus-features)
-4. [Instructions](#instructions)
+3. [Instructions](#instructions)
     - [Prerequisites](#prerequisites)
     - [Installation](#installation)
     - [Usage](#usage)
@@ -17,12 +16,13 @@
     - [Timeline](#timeline)
     - [Retrospective](#retrospective)
     - [Tools Used](#tools-used)
-5. [Code Reusability & Packaging (.whl)](#code-reusability--packaging-whl)
+5. [Bonus Features](#bonus-features)
+6. [Code Reusability & Packaging (.whl)](#code-reusability--packaging-whl)
     - [Configuration](#configuration)
     - [Building & Installation](#building--installation)
     - [Usage as a Library](#usage-as-a-library)
-6. [AI Usage](#ai-usage)
-7. [Resources](#resources)
+7. [AI Usage](#ai-usage)
+8. [Resources](#resources)
 
 <br>
 
@@ -30,7 +30,7 @@
 
 ## <span style="color: #2E86C1;">Description</span>
 
-The **A-Maze-ing** project is a Python-based maze generator and solver. The goal of this project is to explore algorithmic complexity and procedural content generation by implementing maze generation algorithms such as Prim's, Kruskal's, or Recursive Backtracking.
+The **A-Maze-ing** project is a Python-based maze generator and solver. The goal of this project is to explore algorithmic complexity and procedural content generation by implementing maze generation algorithms such as Prim's, Kruskal's, or DFS Backtracking.
 
 This tool allows users to:
 - Generate perfect and imperfect mazes using a configuration file.
@@ -55,59 +55,9 @@ This project implements three distinct maze generation algorithms, allowing for 
 
 | Algorithm | How it works | Why chosen |
 | :--- | :--- | :--- |
-| **Recursive Backtracking (DFS)** | Starts at a random cell and wanders as far as possible. Backtracks at dead ends. | The **gold standard** for perfect mazes. Classic, efficient, creates long winding corridors. A must-know base. |
+| **DFS's Algorithm** | Starts at a random cell and wanders as far as possible. Backtracks at dead ends. | The **gold standard** for perfect mazes. Classic, efficient, creates long winding corridors. A must-know base. |
 | **Prim's Algorithm** | Expands from a starting cell by picking random walls from a "frontier" set. | Simulates **human decision** at every step. Spreads evenly, creating an organic texture with short cul-de-sacs. |
 | **Kruskal's Algorithm** | Randomly removes walls connecting disjoint sets (Union-Find). | **Atypical & Non-linear**. Creates a unique visual spectacle as disconnected segments merge into one. |
-
-<br>
-<div align="right">
-  <a href="#table-of-contents"><b>↑ Top</b></a>
-  &nbsp;|&nbsp;
-  <a href="#bonus-features"><b>Next: Bonus Features →</b></a>
-</div>
-
----
-
-## <span style="color: #2E86C1;">Bonus Features</span>
-
-We implemented **5 extra features** to push the project further:
-
-### <span style="color: #E67E22;">1. Multiple Generation Algorithms</span>
-We didn't settle for just one. The project features **three distinct algorithms**, allowing users to compare different maze textures and generation strategies:
-
-| Algorithm | Visual Style | Path Characteristic |
-| :--- | :--- | :--- |
-| **Recursive Backtracking** | "River-like", long winding corridors | Long paths, few dead ends. |
-| **Prim's** | "Organic", radiating bloom | Short cul-de-sacs, many branches. |
-| **Kruskal's** | "Chaotic", merging patterns | Unpredictable structure, often shorter paths. |
-
-### <span style="color: #E67E22;">2. Gradient Path Coloring</span>
-Instead of a flat color, the solution path is rendered with a **beautiful gradient** that shifts from the entry to the exit. This visual effect highlights the length and complexity of the path.
-
-<p align="center">
-  <img src="./assets/Gradient Path Coloring.png" alt="Gradient Path" width="400"/>
-</p>
-
-### <span style="color: #E67E22;">3. Interactive Menu with Cursor</span>
-We developed a custom **interactive graphical menu**. Users can navigate options using the arrow keys and select actions with `Enter`, offering a much smoother user experience than standard key bindings.
-
-<p align="center">
-  <img src="./assets/Interactive Menu with Cursor.png" alt="Interactive Menu" width="400"/>
-</p>
-
-### <span style="color: #E67E22;">4. Dynamic Path Animation</span>
-We implemented a **real-time animation** of the pathfinding process. Instead of instantly showing the solution, the user can watch the algorithm explore the maze and draw the path step-by-step, making the solving process visually engaging.
-
-<p align="center">
-  <img src="./assets/Dynamic Path Animation.gif" alt="Dynamic Path Animation" width="400"/>
-</p>
-
-### <span style="color: #E67E22;">5. Secondary Paths Visualization</span>
-We don't limit the view to just the shortest path. The application can also display **alternative routes** connecting the entry and exit. This provides a fuller picture of the maze's connectivity and shows that multiple solutions often exist.
-
-<p align="center">
-  <img src="./assets/Secondary-Paths-Visualization.gif" alt="Secondary Paths Visualization" width="400"/>
-</p>
 
 <br>
 <div align="right">
@@ -132,7 +82,9 @@ To set up the project environment and install dependencies:
 make install
 ```
 
-This command uses `pip` (or the configured package manager) to install the necessary requirements.
+This command uses `unzip` (or the configured package manager) to install the necessary requirements.
+- mazegen-1.0.0-py3-none-any.whl
+- mlx-2.2-py3-ubuntu-any.whl
 
 ### Usage
 
@@ -213,17 +165,20 @@ make clean
 
 | Member | Roles & Responsibilities |
 | :--- | :--- |
-| **Crappo** | Parsing, DFS Algorithm, MLX (Visualization), Packaging (.whl) |
+| **crappo** | Parsing, DFS Algorithm, MLX (Visualization), solve maze |
 | **zqian** | Prim's Algorithm, Kruskal's Algorithm, Perfect Maze Logic, Packaging (.whl) |
 
 ### Timeline
 
 | Dates | Phase | Details |
 | :--- | :--- | :--- |
-| **Jan 26 - Feb 01** | **Research & Init** | Task distribution. Crappo (trained) started fast. zqian (learning) built initial codes. |
+| **Jan 26 - Feb 01** | **Research & Init** | Task distribution. crappo (trained) started fast. zqian (learning) built initial codes. |
 | **Feb 02 - Feb 03** | **Assembly** | Assembling codes, fixing errors, implementing missing logic. |
 | **Feb 03 - Feb 04** | **Finalization** | Global testing, creating wheel package, finalizing documentation. |
 
+<p align="center">
+  <img src="./assets/projet management.png" alt="Gradient Path" width="700"/>
+</p>
 ### Retrospective
 
 | Category | Details |
@@ -237,6 +192,56 @@ make clean
 | :--- | :--- |
 | **GitHub** | Version Control |
 | **VSCode** | IDE |
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#bonus-features"><b>Next: Bonus Features →</b></a>
+</div>
+
+---
+
+## <span style="color: #2E86C1;">Bonus Features</span>
+
+We implemented **5 extra features** to push the project further:
+
+### <span style="color: #70f1eaff;">1. Multiple Generation Algorithms</span>
+We didn't settle for just one. The project features **three distinct algorithms**, allowing users to compare different maze textures and generation strategies:
+
+| Algorithm | Visual Style | Path Characteristic |
+| :--- | :--- | :--- |
+| **DFS's** | "River-like", long winding corridors | Long paths, few dead ends. |
+| **Prim's** | "Organic", radiating bloom | Short cul-de-sacs, many branches. |
+| **Kruskal's** | "Chaotic", merging patterns | Unpredictable structure, often shorter paths. |
+
+### <span style="color: #70f1eaff;">2. Gradient Path Coloring</span>
+Instead of a flat color, the solution path is rendered with a **beautiful gradient** that shifts from the entry to the exit. This visual effect highlights the length and complexity of the path.
+
+<p align="center">
+  <img src="./assets/Gradient Path Coloring.png" alt="Gradient Path" width="400"/>
+</p>
+
+### <span style="color: #70f1eaff;">3. Interactive Menu with Cursor</span>
+We developed a custom **interactive graphical menu**. Users can navigate options using the arrow keys and select actions with `Enter`, offering a much smoother user experience than standard key bindings.
+
+<p align="center">
+  <img src="./assets/Interactive Menu with Cursor.png" alt="Interactive Menu" width="400"/>
+</p>
+
+### <span style="color: #70f1eaff;">4. Dynamic Path Animation</span>
+We implemented a **real-time animation** of the pathfinding process. Instead of instantly showing the solution, the user can watch the algorithm explore the maze and draw the path step-by-step, making the solving process visually engaging.
+
+<p align="center">
+  <img src="./assets/Dynamic Path Animation.gif" alt="Dynamic Path Animation" width="400"/>
+</p>
+
+### <span style="color: #70f1eaff;">5. Secondary Paths Visualization</span>
+We don't limit the view to just the shortest path. The application can also display **alternative routes** connecting the entry and exit. This provides a fuller picture of the maze's connectivity and shows that multiple solutions often exist.
+
+<p align="center">
+  <img src="./assets/Secondary-Paths-Visualization.gif" alt="Secondary Paths Visualization" width="400"/>
+</p>
 
 <br>
 <div align="right">
@@ -289,6 +294,25 @@ generator = MazeGenerator(config)
 maze = generator.generate_maze()
 ```
 
+### Accessing Structure & Solution
+```python
+# configs = dict OR get_configs(filename)
+
+# Init Generator
+generator = MazeGenerator(configs)
+
+# Get maze
+maze = generator.generate_maze()
+
+# Get shortest path and path
+shortest_path, path = get_shortest_path(configs, maze)
+
+print(shortest_path)
+# Output: SEWNEEN...
+
+print(path)
+# Output:[(0, 0), (1, 0), ...]
+```
 <br>
 <div align="right">
   <a href="#table-of-contents"><b>↑ Top</b></a>
@@ -351,4 +375,3 @@ Artificial Intelligence was used as a supportive tool for:
 <div align="right">
   <a href="#table-of-contents"><b>↑ Top</b></a>
 </div>
-

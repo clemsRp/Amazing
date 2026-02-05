@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 
+from typing import Dict, Any, List, Tuple
 from init import Vars
 from mazegen import get_shortest_path
 from draw_functions import draw_rectangle
 
 
-def write_output(configs: dict, maze: list) -> list:
+def write_output(
+            configs: Dict[str, Any], maze: List[List[str]]
+        ) -> List[Tuple[int, int]]:
     '''
     Write the maze in the 'output_file' file
     '''
     # Get the shortest path and the brut path
     shortest_path: str
-    path: list
+    path: List[Tuple[int, int]]
     shortest_path, path = get_shortest_path(configs, maze)
 
     with open(configs["OUTPUT_FILE"], 'w') as f:
@@ -42,11 +45,13 @@ def write_choices(vars: Vars, state: bool = False) -> None:
 
     # Init the img if needed
     if vars.img_ptr_choice is None:
-        vars.img_ptr_choice = [
+        vars.img_ptr_choice = []
+        for k in range(len(vars.choices)):
+            vars.img_ptr_choice.append(
                 vars.mlx.mlx_new_image(
                     vars.mlx_ptr, 350, vars.line
-                ) for k in range(len(vars.choices))
-        ]
+                )
+            )
 
         vars.mlx.mlx_string_put(
             vars.mlx_ptr, vars.win_ptr,
@@ -55,10 +60,12 @@ def write_choices(vars: Vars, state: bool = False) -> None:
         )
 
     # Get the menu img variables
-    img_datas: list = [
-        vars.mlx.mlx_get_data_addr(vars.img_ptr_choice[k])
-        for k in range(len(vars.choices))
-    ]
+    img_datas: List[Tuple[memoryview, int]] = []
+    for k in range(len(vars.choices)):
+        data, bpp, size_line, format = (
+            vars.mlx.mlx_get_data_addr(vars.img_ptr_choice[k])
+        )
+        img_datas.append((data, size_line))
 
     # Color the background of each choice
     for k in range(len(vars.choices)):
@@ -67,9 +74,11 @@ def write_choices(vars: Vars, state: bool = False) -> None:
         back_color: int = 0x000000
         if k == vars.choice - 1:
             back_color = 0xFFFFFF
+
+        temp_data = img_datas[k][0]
         draw_rectangle(
             0, 0, 350, vars.line,
-            back_color, img_datas[k][0], img_datas[k][2]
+            back_color, temp_data, img_datas[k][1]
         )
 
         # Add the image to the window

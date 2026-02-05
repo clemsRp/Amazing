@@ -2,6 +2,7 @@
 
 import random
 import mlx as m
+from typing import Dict, List, Tuple, Any
 from mazegen import get_shortest_path
 from mazegen import MazeGenerator
 from gradient import generate_gradient
@@ -10,17 +11,17 @@ from gradient import generate_gradient
 class Vars:
 
     def __init__(
-                self, g: MazeGenerator, filename: str, configs: dict
+                self, g: MazeGenerator, filename: str, configs: Dict[str, Any]
             ) -> None:
         '''
         Init the class in order to stock all the variables
         '''
         from utils import write_output
 
-        self.img_ptr: list
-        self.img_ptr_choice: list | None = None
+        self.img_ptr: List[int]
+        self.img_ptr_choice: List[int] | None = None
         if configs["PERFECT"]:
-            self.choices: list = [
+            self.choices: List[str] = [
                 "Re-generate a new maze",
                 "Show/Hide path from entry to exit",
                 "Rotate maze colors",
@@ -34,17 +35,19 @@ class Vars:
                 "Rotate maze colors",
                 "Quit"
             ]
-        self.configs: dict = configs
+        self.configs: Dict[str, Any] = configs
         self.g: MazeGenerator = g
 
         # Generate maze
-        self.maze: list = g.generate_maze()
+        self.maze: List[List[str]] = g.generate_maze()
         if self.maze is None:
             raise ValueError("Maze generation failed")
 
         # Paths
-        self.path: list = write_output(self.configs, self.maze)
-        self.first_path: list = get_shortest_path(
+        self.path: List[Tuple[int, int]] = (
+            write_output(self.configs, self.maze)
+        )
+        self.first_path: List[Tuple[int, int]] = get_shortest_path(
             self.configs, self.g.get_first_maze()
         )[1]
 
@@ -77,8 +80,9 @@ class Vars:
         self.start_y: int = 0
 
         # Colors
-        self.color_sets: list = get_color_sets()
-        for color in self.color_sets:
+        self.color_sets: List[Dict[str, int]] = get_color_sets()
+        for k in range(len(self.color_sets)):
+            color: Dict[str, Any] = self.color_sets[k]
             color["path_color"] = generate_gradient(
                 color["start_path"],
                 color["end_path"],
@@ -90,7 +94,9 @@ class Vars:
                 len(self.first_path),
             )
 
-        self.colors: dict = random.choice(self.color_sets)
+        self.colors: Dict[str, Any] = (
+            random.choice(self.color_sets)
+        )
 
         # Display options
         self.choice: int = 0
@@ -98,7 +104,7 @@ class Vars:
         self.is_hidden: bool = True
         self.is_hidden_2: bool = True
 
-        self.data: list
+        self.data: List[int]
         self.size_line: int
 
         # MLX
@@ -117,30 +123,30 @@ def get_configs(filename: str) -> dict:
     Return the configs if they are valid, else None
     '''
     try:
-        configs: dict = {}
+        configs: Dict[str, Any] = {}
         with open(filename, 'r') as f:
 
             # Get the configs
             first_content: str = f.read()
-            content: list = first_content.split("\n")
+            content: List[str] = first_content.split("\n")
             total: int = 0
             for elem in content:
                 if elem == "":
                     continue
                 if elem[0] != "#":
                     elem = elem.strip()
-                    res = elem.split('=')
-                    if len(res) != 2:
+                    temp = elem.split('=')
+                    if len(temp) != 2:
                         raise Exception("Line format must be KEY=VALUE")
                     key: str
                     val: str
-                    key, val = res
+                    key, val = temp
                     configs[key] = val
                     total += 1
             if total < 6:
                 raise Exception("Invalid number of parameters")
 
-            res = {}
+            res: Dict[str, Any] = {}
 
             # Convert the string configs into correct types
             for (cle, val) in configs.items():
@@ -217,7 +223,7 @@ def get_color_sets() -> list:
     '''
     Return the color sets that will be used for the visualization
     '''
-    color_sets: list = [
+    color_sets: List[Dict[str, int]] = [
         {
             "walls": 0x70C1B3,
             "entry": 0xFFD166,

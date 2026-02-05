@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import random
+from typing import List, Tuple, Dict, Any
 from init import Vars
 from utils import write_output, write_choices
 from mazegen import get_shortest_path
@@ -23,13 +24,16 @@ def execute_choice(vars: Vars, choice: int) -> None:
         vars.first_path = get_shortest_path(
                     vars.configs, vars.g.get_first_maze()
             )[1]
-        for color in vars.color_sets:
-            color["path_color"] = generate_gradient(
-                color["start_path"], color["end_path"], len(vars.path)
+        for k in range(len(vars.color_sets)):
+            color_dict: Dict[str, Any] = vars.color_sets[k]
+            color_dict["path_color"] = generate_gradient(
+                color_dict["start_path"],
+                color_dict["end_path"],
+                len(vars.path)
             )
-            color["first_path_color"] = generate_gradient(
-                color["start_first_path"],
-                color["end_first_path"],
+            color_dict["first_path_color"] = generate_gradient(
+                color_dict["start_first_path"],
+                color_dict["end_first_path"],
                 len(vars.first_path)
             )
         draw_maze(vars)
@@ -56,7 +60,7 @@ def execute_choice(vars: Vars, choice: int) -> None:
     # else do nothing
     elif choice == 3 and lim == 5:
 
-        path: list = vars.first_path[1:-1]
+        path: List[Tuple[int, int]] = vars.first_path[1:-1]
         for k in range(len(path)):
             x, y = path[k]
             if (x, y) in vars.path and not vars.is_hidden:
@@ -77,7 +81,7 @@ def execute_choice(vars: Vars, choice: int) -> None:
 
     # Rotate all the maze colors
     elif choice == lim - 1:
-        prev: dict = vars.colors
+        prev: Dict[str, int] = vars.colors
         while prev == vars.colors:
             vars.colors = random.choice(vars.color_sets)
         draw_maze(vars)
