@@ -23,6 +23,7 @@
     - [Usage as a Library](#usage-as-a-library)
 7. [AI Usage](#ai-usage)
 8. [Resources](#resources)
+9. [Installation MLX (School 42)](#installation-mlx-school-42)
 
 <br>
 
@@ -370,6 +371,96 @@ Artificial Intelligence was used as a supportive tool for:
   - [Maze Generation Demo](https://www.youtube.com/watch?v=d5yzKkG1n1U)
   - [Maze Kruskal's Algorithm](https://www.youtube.com/shorts/JRz1mibKivw)
   - [Maze solving Algorithm w/Kruskal Maze](https://www.youtube.com/shorts/_rxBIlhDZPs)
+
+<br>
+<div align="right">
+  <a href="#table-of-contents"><b>↑ Top</b></a>
+  &nbsp;|&nbsp;
+  <a href="#installation-mlx-school-42"><b>Next: Installation MLX (School 42) →</b></a>
+</div>
+
+---
+
+## <span style="color: #2E86C1;">Installation MLX (School 42)</span>
+
+This section explains how to manually install MLX on school computers. The `.whl` file provided in the subject is sometimes incomplete (missing `keysystem`), requiring a manual rebuild and dependencies installation.
+
+<details>
+<summary><b>Click to show detailed installation steps</b></summary>
+
+```bash
+ROOT=$(pwd)
+# Root path
+
+BUILD_DIR=$ROOT/build_mlx
+# Build working directory
+
+PREFIX=$BUILD_DIR/local_libs
+# Installation path
+
+mkdir -p $BUILD_DIR
+mkdir -p $PREFIX
+# Create directories
+
+########################
+# CRITICAL ENV VARS
+########################
+
+export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PKG_CONFIG_PATH"
+# Tells pkg-config where to find .pc files for locally installed libraries
+# Useful during ./configure to correctly detect dependencies
+
+export CPATH="$PREFIX/include:$CPATH"
+# Tells the compiler (gcc / clang) where to look for header files (.h)
+# Without this, it searches only in /usr/include
+
+export LIBRARY_PATH="$PREFIX/lib:$LIBRARY_PATH"
+# Tells the linker where to find libraries during final compilation
+# Otherwise it searches only in /usr/lib
+
+export LD_LIBRARY_PATH="$PREFIX/lib:$LD_LIBRARY_PATH"
+# Tells the system where to find dynamic libraries at runtime
+# Otherwise the program might crash with "libXXX.so not found"
+
+########################
+# DOWNLOAD
+########################
+
+cd $BUILD_DIR
+
+wget https://cdn.intra.42.fr/document/document/43952/mlx_CLXV-2.2.tgz
+tar xvf mlx_CLXV-2.2.tgz
+
+wget http://deb.debian.org/debian/pool/main/x/xcb-util-keysyms/xcb-util-keysyms_0.4.1.orig.tar.xz
+tar xvf xcb-util-keysyms_0.4.1.orig.tar.xz
+
+########################
+# BUILD XCB
+########################
+
+cd xcb-util-keysyms-0.4.1
+./configure --prefix=$PREFIX
+make
+make install
+
+########################
+# BUILD MLX
+########################
+
+cd ../mlx_CLXV
+./configure.sh
+make
+
+########################
+# INSTALL WHEEL
+########################
+
+cd ..
+mv mlx_CLXV/mlx-2.2-py3-none-any.whl .
+python3 -m pip install mlx-2.2-py3-none-any.whl
+```
+
+</details>
 
 <br>
 <div align="right">
